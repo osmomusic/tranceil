@@ -1050,7 +1050,7 @@ list.addEventListener('submit',async e=>{const f=e.target.closest('.cf');if(!f)r
 
 (async()=>{
  const timer=setTimeout(()=>{if(!st.loaded)say('slow')},10000);
- if(typeof claude==='undefined')window.claude={use:async()=>null};[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+ if(typeof claude==='undefined')window.claude={shim:1,use:async()=>null};[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
  if(!db){clearTimeout(timer);st.loaded=true;say('login');render();return}
  if(user){st.uid=await user.id();st.owner=(await user.isOwner())??false;const w=await user.can('data.write');st.write=!!st.uid&&w!==false}
  assets=st.write?await claude.use('assets'):null;
@@ -1355,7 +1355,7 @@ TIL.com={S,me,incoming,unread,unreadAll,friendsList,openHub,closeHub,openProfile
 (async()=>{
  renderHead();
  const timer=setTimeout(()=>{if(!S.loaded){$('members').innerHTML=`<div class="card empty"><p class="note">${esc(tt('slow'))}</p></div>`}},10000);
- if(typeof claude==='undefined')window.claude={use:async()=>null};[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+ if(typeof claude==='undefined')window.claude={shim:1,use:async()=>null};[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
  if(!db){clearTimeout(timer);S.loaded=true;$('members').innerHTML='';renderAll();return}
  if(user){S.uid=await user.id();const w=await user.can('data.write');S.write=!!S.uid&&w!==false}
  assets=S.write?await claude.use('assets'):null;
@@ -1839,10 +1839,11 @@ TIL.on('polls',()=>{shrLabels();stats();if(!linked)setTimeout(deepLink,80)});
 TIL.on('com',syncCom);
 
 /* ---------- events: countdown, calendar file, share ---------- */
+const inClaude=typeof claude!=='undefined'&&!claude.shim; /* the artifact viewer blocks file downloads */
 const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
 const evDate=x=>x&&x.dd&&MON[x.m.en.slice(0,3)]!==undefined?new Date(+x.y,MON[x.m.en.slice(0,3)],+x.dd):null;
 let cdT=0;
-const drawEv=()=>{const d=TIL.data.tours,box=$('tours');if(!box)return;qa('.er',box).forEach((c,i)=>{const x=d[i];if(!x||q('.eva',c))return;const dt=evDate(x),div=document.createElement('div');div.className='eva';div.innerHTML=(dt?`<button type="button" data-cal="${i}">${ico('ev')}${esc(u('cal'))}</button>`:'')+`<button type="button" data-evs="${i}">${ico('share')}${esc(u('share'))}</button>`;(c.children[1]||c).append(div)});
+const drawEv=()=>{const d=TIL.data.tours,box=$('tours');if(!box)return;qa('.er',box).forEach((c,i)=>{const x=d[i];if(!x||q('.eva',c))return;const dt=evDate(x),div=document.createElement('div');div.className='eva';div.innerHTML=(dt&&!inClaude?`<button type="button" data-cal="${i}">${ico('ev')}${esc(u('cal'))}</button>`:'')+`<button type="button" data-evs="${i}">${ico('share')}${esc(u('share'))}</button>`;(c.children[1]||c).append(div)});
  clearInterval(cdT);q('.cdn',box)?.remove();const t0=new Date();t0.setHours(0,0,0,0);
  const nx=d.map(x=>({x,dt:evDate(x)})).filter(o=>o.dt&&o.dt>=t0).sort((a,b)=>a.dt-b.dt)[0];if(!nx)return;
  const el=document.createElement('div');el.className='cdn';el.innerHTML=`<p>${esc(L(nx.x.t))}<small>${esc(u('next'))} · ${esc([nx.x.dd,L(nx.x.m),nx.x.y].join(' '))} · ${esc(L(nx.x.l))}</small></p><div class="nb" role="timer" aria-live="off"></div>`;box.prepend(el);
