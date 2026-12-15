@@ -23,12 +23,14 @@ function esc_(s) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
 }
-/** נייד ישראלי (05X ועוד 7 ספרות) או מספר בינלאומי שמתחיל ב-+. בדיקת מבנה בלבד. */
+/** נייד ישראלי (05X ועוד 7 ספרות שמתחילות ב-2 עד 9) או מספר בינלאומי שמתחיל ב-+.
+ *  מספרים מפוברקים נדחים: 0 או 1 מיד אחרי הקידומת, חמש ספרות זהות ברצף, פחות משלוש ספרות שונות, רצפים. */
 function phone_(v) {
-  var p = String(v || '').replace(/[\s\-().]/g, '');
-  if (/^(\+|00)?972/.test(p)) p = '0' + p.replace(/^(\+|00)?972/, '').replace(/^0/, '');
-  if (/^05\d{8}$/.test(p)) return /(\d)\1{6}$/.test(p) ? null : p;
-  return /^\+[1-9]\d{7,14}$/.test(p) && !/(\d)\1{7}$/.test(p) ? p : null;
+  var p = String(v||'').replace(/[\s\-().]/g,'');if(/^(\+|00)?972/.test(p))p='0'+p.replace(/^(\+|00)?972/,'').replace(/^0/,'');
+  var fake = function (d) { return /(\d)\1{4}/.test(d)||d.split('').filter(function (x, i, a) { return a.indexOf(x) === i; }).length < 3||'01234567890123456789'.indexOf(d) >= 0||'98765432109876543210'.indexOf(d) >= 0; };
+  if(/^05\d{8}$/.test(p)){ var sub = p.slice(3); return/^05[0-689]/.test(p)&&/^[2-9]/.test(sub)&&!fake(sub)? p : null; }
+  if(/^0/.test(p))return null;
+  return/^\+[1-9]\d{7,14}$/.test(p)&&!fake(p.slice(-7))? p : null;
 }
 function page_(title, body) {
   return HtmlService.createHtmlOutput(
