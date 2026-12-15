@@ -12,6 +12,7 @@
  */
 const SITE = 'TranceIL';
 const MAX_PER_DAY = 80; // תקרת מיילים ביום, מתחת למכסת Gmail
+const TO = ''; // לאן לשלוח את הבקשות. ריק = לחשבון שפרס את הסקריפט
 
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
@@ -59,7 +60,7 @@ function doPost(e) {
       const base = ScriptApp.getService().getUrl() + '?id=' + id + '&k=' + k + '&a=';
       const when = Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'dd/MM/yyyy HH:mm');
       MailApp.sendEmail({
-        to: Session.getEffectiveUser().getEmail(),
+        to: TO || Session.getEffectiveUser().getEmail(),
         subject: SITE + ': בקשת הרשמה חדשה — ' + email,
         body: 'נרשם חדש מבקש להצטרף ל-' + SITE + '.\n\nאימייל: ' + email + '\nזמן: ' + when +
           '\n\nאישור: ' + base + 'approve\nדחייה: ' + base + 'reject',
