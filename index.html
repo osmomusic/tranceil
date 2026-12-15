@@ -1530,7 +1530,7 @@ nav.main a.on{background:none}
 .menu.pop .mt0{padding:20px 12px;color:var(--mute);font-size:14.5px;text-align:center}
 .menu.pop .sep{height:1px;background:var(--line);margin:4px 8px}
 #ntBtn .dotn{top:-5px;inset-inline-end:-5px}
-#ntBtn.ring svg{animation:bell .7s var(--ease)}
+#ntBtn.belling svg{animation:bell .7s var(--ease)}
 @keyframes bell{20%{rotate:-14deg}45%{rotate:11deg}70%{rotate:-6deg}}
 @media(max-width:1020px){nav.main{border-radius:24px}.nvi{display:none}nav.main a.on{background:var(--surf)}}
 @media(max-width:760px){.hx-lang,#modeBtn,#burger,.bar .btn{display:none!important}.menu.pop{min-width:0}}
@@ -1919,7 +1919,7 @@ $('meMenu').addEventListener('click',e=>{const b=e.target.closest('button[data-g
 let prevN=null;
 const syncCom=()=>{const c=C();if(!c)return;if(after&&c.S.loaded){const a=after;after=null;if(a==='profile'&&!c.me())setTimeout(()=>c.openHub('profile'),350)}const on=!!c.me();$('ntBtn').hidden=!on;if(!on){prevN=null;return}const it=ntItems(),req=it.filter(x=>x.k==='req').length,msg=it.reduce((a,x)=>a+(x.n||0),0),n=req+msg;
  const bd=$('ntN');bd.hidden=!n;bd.textContent=n;$('ntBtn').setAttribute('aria-label',u('nt')+(n?` (${n})`:''));
- if(prevN&&c.S.loaded&&(req>prevN.req||msg>prevN.msg)){toast(req>prevN.req?u('ntNewReq'):u('ntNewMsg'));if(!RM){const b=$('ntBtn');b.classList.remove('ring');void b.offsetWidth;b.classList.add('ring')}}
+ if(prevN&&c.S.loaded&&(req>prevN.req||msg>prevN.msg)){toast(req>prevN.req?u('ntNewReq'):u('ntNewMsg'));if(!RM){const b=$('ntBtn');b.classList.remove('belling');void b.offsetWidth;b.classList.add('belling')}}
  if(c.S.loaded)prevN={req,msg};if($('ntMenu').classList.contains('on'))renderNt();stats()};
 
 /* ---------- search ---------- */
@@ -2245,26 +2245,25 @@ const open=async()=>{if(!X.admin||dlg)return;if(claude.local)accts=await claude.
  draw()};
 TIL.admin={is:()=>X.admin,banned:()=>X.banned,open};
 const rerender=()=>{renderFeed();draw()};
-TIL.on('com',()=>{renderFeed()});TIL.on('polls',()=>{qa('#pollList .pc').forEach(c=>c.classList.toggle('blkd',TIL.blk.has(c.dataset.id)));if(dlg&&tab==='polls')draw()});
+let comKey='';TIL.on('com',()=>{const c=C(),k=c?c.S.profiles.size+':'+(c.me()?1:0):'';if(k!==comKey){comKey=k;renderFeed()}});TIL.on('polls',()=>{qa('#pollList .pc').forEach(c=>c.classList.toggle('blkd',TIL.blk.has(c.dataset.id)));if(dlg&&tab==='polls')draw()});
 
 /* ---------- boot ---------- */
-(async()=>{let file={};try{const r=await fetch('content.json',{cache:'no-cache'});if(r.ok)file=await r.json()}catch{}
+(async()=>{let file={};if(location.protocol!=='file:')try{const r=await fetch('content.json',{cache:'no-cache'});if(r.ok)file=await r.json()}catch{}
  const fromFile=()=>{X.content={news:[],mag:[],tours:[],hide:[],...(file.content||{})};X.theme=file.theme||{};if(file.cfg)X.cfg={modPosts:true,...file.cfg}};fromFile();
  if(file.content||file.theme){applyContent();applyTheme()}
  let db=null,user=null;try{[db,user]=await Promise.all([claude.use('db'),claude.use('user')])}catch{}
  X.db=db;if(!db){X.ready=true;renderFeed();return}
  if(user){X.uid=await user.id();X.admin=!!X.uid&&!!(await user.isOwner());X.banned=await TIL.banned(db,X.uid);const w=await user.can('data.write');if(X.uid&&w!==false&&!X.banned)X.assets=await claude.use('assets')}
  if(X.banned)setTimeout(()=>toast(m('banned')),900);
- const quiet=()=>{};let seen={c:false,t:false};
- db.doc('site/content').onSnapshot(s=>{if(s.exists)X.content={news:[],mag:[],tours:[],hide:[],...s.data()};else if(seen.c)fromFileKeep('content');seen.c=true;applyContent();draw()},quiet);
- db.doc('site/theme').onSnapshot(s=>{if(s.exists)X.theme=s.data();else X.theme=file.theme||{};seen.t=true;TIL.redraw();if(!(dlg&&tab==='theme'))draw()},quiet);
- const fromFileKeep=k=>{if(k==='content')X.content={news:[],mag:[],tours:[],hide:[],...(file.content||{})}};
- db.doc('site/cfg').onSnapshot(s=>{X.cfg={modPosts:true,...(file.cfg||{}),...(s.exists?s.data():{})};rerender()},quiet);
- db.collection('posts').orderBy('at','desc').limit(300).onSnapshot(s=>{X.posts=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.t&&p.by);X.ready=true;rerender()},()=>{X.ready=true;renderFeed()});
- db.collection('appr').onSnapshot(s=>{X.appr=new Map(s.docs.map(d=>[d.id,d.data()]));rerender()},quiet);
- db.collection('plk').onSnapshot(s=>{const mp=new Map();s.docs.forEach(d=>{const v=d.data();if(!mp.has(v.p))mp.set(v.p,new Set());mp.get(v.p).add(v.by)});X.plk=mp;renderFeed()},quiet);
- db.collection('bans').onSnapshot(s=>{X.bans=new Set(s.docs.filter(d=>d.data().sus).map(d=>d.id));if(dlg&&tab==='users')draw()},quiet);
- db.collection('blk').onSnapshot(s=>{TIL.blk=new Set(s.docs.map(d=>d.id));TIL.polls&&TIL.polls.st.loaded&&TIL.polls.render();if(dlg&&tab==='polls')draw()},quiet);
+ const quiet=()=>{},last={},chg=(k,v)=>{const j=JSON.stringify(v);if(last[k]===j)return false;last[k]=j;return true}; /* local snapshots fire on every write: act only on real changes */
+ db.doc('site/content').onSnapshot(s=>{const d=s.exists?s.data():null;if(!chg('c',d))return;X.content={news:[],mag:[],tours:[],hide:[],...(d||file.content||{})};applyContent();draw()},quiet);
+ db.doc('site/theme').onSnapshot(s=>{const d=s.exists?s.data():null;if(!chg('t',d))return;X.theme=d||file.theme||{};TIL.redraw();if(!(dlg&&tab==='theme'))draw()},quiet);
+ db.doc('site/cfg').onSnapshot(s=>{const d=s.exists?s.data():null;if(!chg('g',d))return;X.cfg={modPosts:true,...(file.cfg||{}),...(d||{})};rerender()},quiet);
+ db.collection('posts').orderBy('at','desc').limit(300).onSnapshot(s=>{const l=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.t&&p.by),first=!X.ready;X.ready=true;if(!chg('p',l)&&!first)return;X.posts=l;rerender()},()=>{X.ready=true;renderFeed()});
+ db.collection('appr').onSnapshot(s=>{const l=s.docs.map(d=>[d.id,d.data()]);if(!chg('a',l))return;X.appr=new Map(l);rerender()},quiet);
+ db.collection('plk').onSnapshot(s=>{if(!chg('k',s.docs.map(d=>d.id)))return;const mp=new Map();s.docs.forEach(d=>{const v=d.data();if(!mp.has(v.p))mp.set(v.p,new Set());mp.get(v.p).add(v.by)});X.plk=mp;renderFeed()},quiet);
+ db.collection('bans').onSnapshot(s=>{const l=s.docs.filter(d=>d.data().sus).map(d=>d.id);if(!chg('b',l))return;X.bans=new Set(l);if(dlg&&tab==='users')draw()},quiet);
+ db.collection('blk').onSnapshot(s=>{const l=s.docs.map(d=>d.id);if(!chg('q',l))return;TIL.blk=new Set(l);TIL.polls&&TIL.polls.st.loaded&&TIL.polls.render();if(dlg&&tab==='polls')draw()},quiet);
  if(location.hash==='#admin'&&X.admin)open()})();
 }
 
