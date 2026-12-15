@@ -1011,19 +1011,20 @@ const normEmail=e=>String(e||'').trim().toLowerCase();
 const accPath=e=>'__auth/'+encodeURIComponent(e);
 let sess=null;try{sess=JSON.parse(localStorage.getItem(SKEY)||'null')}catch{}
 const setSession=s=>{sess=s;try{s?localStorage.setItem(SKEY,JSON.stringify(s)):localStorage.removeItem(SKEY)}catch{}bc&&bc.postMessage({k:'session'})};
+const ADMIN={"user": "rafi", "name": "Rafi", "salt": "9ttueKmqk7tbva6e1ffjug==", "hash": "zACK0350KnMBqiVag7sYcuMurWPiRNeo8E5J7NL9vnw=", "it": 600000},AUID='admin_'+ADMIN.user;
 const accounts=()=>[...docs].filter(([k])=>k.startsWith('__auth/')).map(([k,v])=>({email:decodeURIComponent(k.slice(7)),...v}));
-/* the first account created in this browser is the admin, unless a role was set explicitly */
-const roleOf=uid=>{const all=accounts();const a=all.find(x=>x.uid===uid);if(!a)return null;if(a.role)return a.role;if(all.some(x=>x.role==='admin'))return'user';return all.sort((x,y)=>x.at-y.at)[0].uid===uid?'admin':'user'};
+/* admins: the built-in admin user, and accounts the admin promoted */
+const roleOf=uid=>{if(uid===AUID)return'admin';const a=accounts().find(x=>x.uid===uid);return a?(a.role==='admin'?'admin':'user'):null};
 const needAdmin=()=>{if(!sess||roleOf(sess.uid)!=='admin')throw Object.assign(new Error('forbidden'),{code:'forbidden'})};
 const auth={
  session:()=>sess?{...sess,role:roleOf(sess.uid)}:null,
  admin:{async list(){await ready;needAdmin();return accounts().map(a=>({uid:a.uid,email:a.email,at:a.at,role:roleOf(a.uid)}))},
   async setRole(uid,role){await ready;needAdmin();const a=accounts().find(x=>x.uid===uid);if(!a)return;const{email,...rest}=a;await setDoc(accPath(email),{...rest,role})},
   async remove(uid){await ready;needAdmin();if(uid===sess.uid)throw Object.assign(new Error('self'),{code:'self'});const a=accounts().find(x=>x.uid===uid);if(a)await setDoc(accPath(a.email),undefined)}},
- async register(email,pw){await ready;email=normEmail(email);if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))throw Object.assign(new Error('email'),{code:'email'});if(String(pw).length<8)throw Object.assign(new Error('weak'),{code:'weak'});
+ async register(email,pw){await ready;email=normEmail(email);if(email===ADMIN.user)throw Object.assign(new Error('exists'),{code:'exists'});if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))throw Object.assign(new Error('email'),{code:'email'});if(String(pw).length<8)throw Object.assign(new Error('weak'),{code:'weak'});
   if(docs.has(accPath(email)))throw Object.assign(new Error('exists'),{code:'exists'});const salt=crypto.getRandomValues(new Uint8Array(16)),uid='u_'+rid(16);
   await setDoc(accPath(email),{uid,salt:b64(salt),hash:await derive(pw,salt,ITER),it:ITER,at:Date.now()});setSession({uid,email});return{uid,email}},
- async login(email,pw){await ready;email=normEmail(email);const a=docs.get(accPath(email));const salt=a?unb64(a.salt):new Uint8Array(16),h=await derive(pw,salt,a?a.it:ITER);
+ async login(email,pw){await ready;email=normEmail(email);if(email===ADMIN.user){const h=await derive(pw,unb64(ADMIN.salt),ADMIN.it);if(!same(h,ADMIN.hash))throw Object.assign(new Error('bad'),{code:'bad'});setSession({uid:AUID,email:ADMIN.name});return{uid:AUID,email:ADMIN.name}}const a=docs.get(accPath(email));const salt=a?unb64(a.salt):new Uint8Array(16),h=await derive(pw,salt,a?a.it:ITER);
   if(!a||!same(h,a.hash))throw Object.assign(new Error('bad'),{code:'bad'});setSession({uid:a.uid,email});return{uid:a.uid,email}},
  logout(){setSession(null)}};
 const user={id:async()=>(await ready,sess?sess.uid:null),isOwner:async()=>(await ready,!!sess&&roleOf(sess.uid)==='admin'),can:async()=>(await ready,!!sess),canEdit:async()=>!!sess,profiles:async ids=>Object.fromEntries((ids||[]).map(i=>[i,{name:''}]))};
@@ -1835,7 +1836,7 @@ he:{skip:'דילוג לתוכן',search:'חיפוש',srPh:'חיפוש באתר�
  share:'שיתוף',copied:'הקישור הועתק',cal:'הוספה ליומן',next:'האירוע הקרוב',d:'ימים',h:'שעות',m:'דקות',s:'שניות',today:'היום!',
  plRegion:'נגן מוזיקה',play:'נגן',pause:'השהה',prev:'הטראק הקודם',next2:'הטראק הבא',vol:'עוצמת קול',mute:'השתקה',fav:'שמירה למועדפים',unfav:'הסרה מהמועדפים',favd:'נשמר למועדפים',unfavd:'הוסר מהמועדפים',
  queue:'רשימת השמעה',expand:'נגן מורחב ורשימת השמעה',closeP:'סגירת הנגן',loading:'טוען את הסטים…',plFail:'הנגן לא נטען כאן. לחיצה נוספת תפתח את SoundCloud.',plErr:'הטראק לא נטען. מנסים את הבא.',onSC:'האזנה ב-SoundCloud',
- authCta:'הרשמה / התחברות',login:'התחברות',register:'הרשמה',email:'אימייל',pw:'סיסמה',pw2:'אימות סיסמה',pwHint:'לפחות 8 תווים',doLogin:'התחברות',doReg:'יצירת חשבון',eEmail:'כתובת האימייל לא תקינה.',ePw:'הסיסמה צריכה לפחות 8 תווים.',ePw2:'הסיסמאות לא זהות.',eExists:'כבר יש חשבון עם האימייל הזה. אפשר להתחבר.',eBad:'אימייל או סיסמה שגויים.',eFail:'לא הצלחנו לשמור. בדקו שהדפדפן מאפשר אחסון מקומי.',localNote:'גרסה בלי שרת: החשבון וכל מה שתפרסמו נשמרים בדפדפן הזה בלבד. משתמשים במכשירים אחרים לא יראו אותם, ואין שחזור סיסמה.',logout:'התנתקות',welcome:'נרשמתם! עכשיו יוצרים פרופיל.',hello:'התחברתם.',bye:'התנתקתם.',mkProfile:'יצירת פרופיל',mAdmin:'ניהול האתר',
+ authCta:'הרשמה / התחברות',login:'התחברות',register:'הרשמה',email:'אימייל',emailOrUser:'אימייל או שם משתמש',pw:'סיסמה',pw2:'אימות סיסמה',pwHint:'לפחות 8 תווים',doLogin:'התחברות',doReg:'יצירת חשבון',eEmail:'כתובת האימייל לא תקינה.',ePw:'הסיסמה צריכה לפחות 8 תווים.',ePw2:'הסיסמאות לא זהות.',eExists:'כבר יש חשבון עם האימייל הזה. אפשר להתחבר.',eBad:'פרטי ההתחברות שגויים.',eFail:'לא הצלחנו לשמור. בדקו שהדפדפן מאפשר אחסון מקומי.',localNote:'גרסה בלי שרת: החשבון וכל מה שתפרסמו נשמרים בדפדפן הזה בלבד. משתמשים במכשירים אחרים לא יראו אותם, ואין שחזור סיסמה.',logout:'התנתקות',welcome:'נרשמתם! עכשיו יוצרים פרופיל.',hello:'התחברתם.',bye:'התנתקתם.',mkProfile:'יצירת פרופיל',mAdmin:'ניהול האתר',
  all:'כל הטראקים',favs:'מועדפים',noFav:'עוד לא שמרתם טראקים. לחצו על הלב כדי לשמור.',seek:'מיקום בטראק',track:n=>`טראק ${n}`},
 en:{skip:'Skip to content',search:'Search',srPh:'Search the site…',srNone:x=>`No results for "${x}"`,srQuick:'Quick jump',srNav:'↑↓ to navigate',srGo:'Enter to open',srEsc:'Esc to close',
  tSec:'Section',tNews:'News',tMag:'Magazine',tHist:'History',tEv:'Event',tFaq:'FAQ',tPoll:'Poll',tMem:'Community member',demo:'demo',
@@ -1847,7 +1848,7 @@ en:{skip:'Skip to content',search:'Search',srPh:'Search the site…',srNone:x=>`
  share:'Share',copied:'Link copied',cal:'Add to calendar',next:'Next event',d:'days',h:'hours',m:'min',s:'sec',today:'Today!',
  plRegion:'Music player',play:'Play',pause:'Pause',prev:'Previous track',next2:'Next track',vol:'Volume',mute:'Mute',fav:'Save to favourites',unfav:'Remove from favourites',favd:'Saved to favourites',unfavd:'Removed from favourites',
  queue:'Playlist',expand:'Expanded player and playlist',closeP:'Close player',loading:'Loading the sets…',plFail:'The player couldn’t load here. Click again to open SoundCloud.',plErr:'That track didn’t load. Trying the next one.',onSC:'Listen on SoundCloud',
- authCta:'Sign up / Log in',login:'Log in',register:'Sign up',email:'Email',pw:'Password',pw2:'Confirm password',pwHint:'At least 8 characters',doLogin:'Log in',doReg:'Create account',eEmail:'That email address isn’t valid.',ePw:'The password needs at least 8 characters.',ePw2:'The passwords don’t match.',eExists:'An account with this email already exists. You can log in.',eBad:'Wrong email or password.',eFail:'Couldn’t save. Check that the browser allows local storage.',localNote:'No-server version: your account and everything you post stay in this browser only. People on other devices won’t see them, and passwords can’t be recovered.',logout:'Log out',welcome:'You’re signed up! Now create your profile.',hello:'You’re logged in.',bye:'You’re logged out.',mkProfile:'Create profile',mAdmin:'Site admin',
+ authCta:'Sign up / Log in',login:'Log in',register:'Sign up',email:'Email',emailOrUser:'Email or username',pw:'Password',pw2:'Confirm password',pwHint:'At least 8 characters',doLogin:'Log in',doReg:'Create account',eEmail:'That email address isn’t valid.',ePw:'The password needs at least 8 characters.',ePw2:'The passwords don’t match.',eExists:'An account with this email already exists. You can log in.',eBad:'Wrong login details.',eFail:'Couldn’t save. Check that the browser allows local storage.',localNote:'No-server version: your account and everything you post stay in this browser only. People on other devices won’t see them, and passwords can’t be recovered.',logout:'Log out',welcome:'You’re signed up! Now create your profile.',hello:'You’re logged in.',bye:'You’re logged out.',mkProfile:'Create profile',mAdmin:'Site admin',
  all:'All tracks',favs:'Favourites',noFav:'No saved tracks yet. Tap the heart to save one.',seek:'Track position',track:n=>`Track ${n}`}};
 const u=(k,...a)=>{const v=(U[TIL.lang()]||U.he)[k]??U.he[k];return typeof v==='function'?v(...a):v};
 TIL.u=u;TIL.share=o=>share(o);
@@ -2084,14 +2085,14 @@ let authDlg=null;
 const openAuth=(mode='login')=>{if(!A||authDlg)return;closePops();let email='';
  authDlg=Dlg.open('<form class="auth" novalidate></form>',{label:u('authCta'),onClose:()=>{authDlg=null}});const f=q('form',authDlg);
  const draw=()=>{const reg=mode==='reg';f.innerHTML=`<div class="seg" role="group"><button type="button" data-m="login" aria-pressed="${!reg}">${esc(u('login'))}</button><button type="button" data-m="reg" aria-pressed="${reg}">${esc(u('register'))}</button></div>
-  <label class="fld"><span>${esc(u('email'))}</span><input class="in" name="email" type="email" autocomplete="email" inputmode="email" dir="ltr" required value="${esc(email)}"></label>
+  <label class="fld"><span>${esc(u(reg?'email':'emailOrUser'))}</span><input class="in" name="email" type="${reg?'email':'text'}" autocomplete="${reg?'email':'username'}" autocapitalize="none" spellcheck="false" dir="ltr" required value="${esc(email)}"></label>
   <label class="fld"><span>${esc(u('pw'))}</span><input class="in" name="pw" type="password" dir="ltr" autocomplete="${reg?'new-password':'current-password'}" minlength="8" required>${reg?`<small class="hint">${esc(u('pwHint'))}</small>`:''}</label>
   ${reg?`<label class="fld"><span>${esc(u('pw2'))}</span><input class="in" name="pw2" type="password" dir="ltr" autocomplete="new-password" minlength="8" required></label>`:''}
   <p class="err" role="alert" hidden></p><button class="btn" type="submit">${esc(u(reg?'doReg':'doLogin'))}</button><p class="note lnote">${esc(u('localNote'))}</p>`;
   (email?f.pw:f.email).focus()};
  f.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;email=f.email.value;mode=b.dataset.m;draw()});
  f.addEventListener('submit',async e=>{e.preventDefault();const err=q('.err',f),btn=q('button[type=submit]',f),fail=k=>{err.textContent=u(k);err.hidden=false};err.hidden=true;
-  const em=f.email.value.trim(),pw=f.pw.value;if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){fail('eEmail');f.email.focus();return}if(pw.length<8){fail(mode==='reg'?'ePw':'eBad');f.pw.focus();return}
+  const em=f.email.value.trim(),pw=f.pw.value;if(mode==='reg'?!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em):!em){fail(mode==='reg'?'eEmail':'eBad');f.email.focus();return}if(pw.length<8){fail(mode==='reg'?'ePw':'eBad');f.pw.focus();return}
   if(mode==='reg'&&pw!==f.pw2.value){fail('ePw2');f.pw2.focus();return}
   btn.disabled=true;try{if(mode==='reg'){await A.register(em,pw);flashReload('welcome','profile')}else{await A.login(em,pw);flashReload('hello')}}
   catch(x){btn.disabled=false;fail({email:'eEmail',weak:'ePw',exists:'eExists',bad:'eBad'}[x&&x.code]||'eFail')}});
