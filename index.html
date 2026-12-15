@@ -1011,30 +1011,39 @@ const normEmail=e=>String(e||'').trim().toLowerCase();
 const accPath=e=>'__auth/'+encodeURIComponent(e);
 let sess=null;try{sess=JSON.parse(localStorage.getItem(SKEY)||'null')}catch{}
 const setSession=s=>{sess=s;try{s?localStorage.setItem(SKEY,JSON.stringify(s)):localStorage.removeItem(SKEY)}catch{}bc&&bc.postMessage({k:'session'})};
-const ADMIN={"user": "rafi", "name": "Rafi", "salt": "9ttueKmqk7tbva6e1ffjug==", "hash": "zACK0350KnMBqiVag7sYcuMurWPiRNeo8E5J7NL9vnw=", "it": 600000},AUID='admin_'+ADMIN.user;
+const ADMIN={"user": "rafi", "name": "Rafi", "salt": "9ttueKmqk7tbva6e1ffjug==", "hash": "zACK0350KnMBqiVag7sYcuMurWPiRNeo8E5J7NL9vnw=", "it": 600000},AUID='admin_'+ADMIN.user,APPR=""; /* APPR: URL of the sign-up approval service; '' = sign-ups need no approval */
 const accounts=()=>[...docs].filter(([k])=>k.startsWith('__auth/')).map(([k,v])=>({email:decodeURIComponent(k.slice(7)),...v}));
 /* admins: the built-in admin user, and accounts the admin promoted */
 const roleOf=uid=>{if(uid===AUID)return'admin';const a=accounts().find(x=>x.uid===uid);return a?(a.role==='admin'?'admin':'user'):null};
 const needAdmin=()=>{if(!sess||roleOf(sess.uid)!=='admin')throw Object.assign(new Error('forbidden'),{code:'forbidden'})};
+const myAcc=()=>sess?accounts().find(a=>a.uid===sess.uid):null;
+const patchAcc=async o=>{const a=myAcc();if(!a)return;const{email,...rest}=a;await setDoc(accPath(email),{...rest,...o})};
+const timed=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+const askApproval=async()=>{const a=myAcc();if(!APPR||!a)return;try{const r=await timed(fetch(APPR,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'register',email:a.email})}).then(x=>x.json()),9000);if(r&&r.ok)await patchAcc({rid:r.id,appr:r.s==='ok'?'ok':r.s==='rej'?'rej':'pending'})}catch{}};
+let fresh=false;
+const checkApproval=async()=>{const a=myAcc();if(!APPR||!a||!a.appr||a.appr==='ok')return;if(!a.rid){await askApproval();return}try{const r=await timed(fetch(APPR+'?a=status&id='+encodeURIComponent(a.rid)).then(x=>x.json()),7000);if(r&&r.ok&&r.s!==a.appr&&['ok','rej','pending'].includes(r.s)){await patchAcc({appr:r.s});fresh=r.s==='ok'}}catch{}};
+const approved=()=>{if(!sess)return false;if(sess.uid===AUID)return true;const a=myAcc();return!!a&&(!a.appr||a.appr==='ok')};
 const auth={
- session:()=>sess?{...sess,role:roleOf(sess.uid)}:null,
+ approval:!!APPR,
+ session:()=>{if(!sess)return null;const a=myAcc();return{...sess,role:roleOf(sess.uid),appr:a&&a.appr||'ok',fresh}},
  admin:{async list(){await ready;needAdmin();return accounts().map(a=>({uid:a.uid,email:a.email,at:a.at,role:roleOf(a.uid)}))},
   async setRole(uid,role){await ready;needAdmin();const a=accounts().find(x=>x.uid===uid);if(!a)return;const{email,...rest}=a;await setDoc(accPath(email),{...rest,role})},
   async remove(uid){await ready;needAdmin();if(uid===sess.uid)throw Object.assign(new Error('self'),{code:'self'});const a=accounts().find(x=>x.uid===uid);if(a)await setDoc(accPath(a.email),undefined)}},
  async register(email,pw){await ready;email=normEmail(email);if(email===ADMIN.user)throw Object.assign(new Error('exists'),{code:'exists'});if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))throw Object.assign(new Error('email'),{code:'email'});if(String(pw).length<8)throw Object.assign(new Error('weak'),{code:'weak'});
   if(docs.has(accPath(email)))throw Object.assign(new Error('exists'),{code:'exists'});const salt=crypto.getRandomValues(new Uint8Array(16)),uid='u_'+rid(16);
-  await setDoc(accPath(email),{uid,salt:b64(salt),hash:await derive(pw,salt,ITER),it:ITER,at:Date.now()});setSession({uid,email});return{uid,email}},
+  await setDoc(accPath(email),{uid,salt:b64(salt),hash:await derive(pw,salt,ITER),it:ITER,at:Date.now(),...(APPR?{appr:'pending'}:{})});setSession({uid,email});if(APPR)await askApproval();return{uid,email}},
  async login(email,pw){await ready;email=normEmail(email);if(email===ADMIN.user){const h=await derive(pw,unb64(ADMIN.salt),ADMIN.it);if(!same(h,ADMIN.hash))throw Object.assign(new Error('bad'),{code:'bad'});setSession({uid:AUID,email:ADMIN.name});return{uid:AUID,email:ADMIN.name}}const a=docs.get(accPath(email));const salt=a?unb64(a.salt):new Uint8Array(16),h=await derive(pw,salt,a?a.it:ITER);
   if(!a||!same(h,a.hash))throw Object.assign(new Error('bad'),{code:'bad'});setSession({uid:a.uid,email});return{uid:a.uid,email}},
  logout(){setSession(null)}};
-const user={id:async()=>(await ready,sess?sess.uid:null),isOwner:async()=>(await ready,!!sess&&roleOf(sess.uid)==='admin'),can:async()=>(await ready,!!sess),canEdit:async()=>!!sess,profiles:async ids=>Object.fromEntries((ids||[]).map(i=>[i,{name:''}]))};
+const user={id:async()=>(await ready,sess?sess.uid:null),isOwner:async()=>(await ready,!!sess&&roleOf(sess.uid)==='admin'),can:async()=>(await ready2,approved()),canEdit:async()=>!!sess,profiles:async ids=>Object.fromEntries((ids||[]).map(i=>[i,{name:''}]))};
 
 /* ----- images: downscaled and kept in this browser ----- */
 const toDataURL=async file=>{try{const bm=await createImageBitmap(file),m=1400,s=Math.min(1,m/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.84)}
  catch{return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(file)})}};
 const assets={async upload(file){await ready;const url=await toDataURL(file),id='b_'+rid(16);blobs.set(id,url);await persist('blobs',id,url);bc&&bc.postMessage({k:'blob',id,url});return{id,url}}};
 
-window.claude={local:1,shim:1,auth,blobURL:id=>blobs.get(id)||'',use:async k=>{await ready;return({db,user,assets})[k]??null}};
+const ready2=ready.then(checkApproval).catch(()=>{});
+window.claude={local:1,shim:1,auth,blobURL:id=>blobs.get(id)||'',use:async k=>{await ready2;return({db,user,assets})[k]??null}};
 })();
 </script>
 
@@ -1836,7 +1845,7 @@ he:{skip:'דילוג לתוכן',search:'חיפוש',srPh:'חיפוש באתר�
  share:'שיתוף',copied:'הקישור הועתק',cal:'הוספה ליומן',next:'האירוע הקרוב',d:'ימים',h:'שעות',m:'דקות',s:'שניות',today:'היום!',
  plRegion:'נגן מוזיקה',play:'נגן',pause:'השהה',prev:'הטראק הקודם',next2:'הטראק הבא',vol:'עוצמת קול',mute:'השתקה',fav:'שמירה למועדפים',unfav:'הסרה מהמועדפים',favd:'נשמר למועדפים',unfavd:'הוסר מהמועדפים',
  queue:'רשימת השמעה',expand:'נגן מורחב ורשימת השמעה',closeP:'סגירת הנגן',loading:'טוען את הסטים…',plFail:'הנגן לא נטען כאן. לחיצה נוספת תפתח את SoundCloud.',plErr:'הטראק לא נטען. מנסים את הבא.',onSC:'האזנה ב-SoundCloud',
- authCta:'הרשמה / התחברות',login:'התחברות',register:'הרשמה',email:'אימייל',emailOrUser:'אימייל או שם משתמש',pw:'סיסמה',pw2:'אימות סיסמה',pwHint:'לפחות 8 תווים',doLogin:'התחברות',doReg:'יצירת חשבון',eEmail:'כתובת האימייל לא תקינה.',ePw:'הסיסמה צריכה לפחות 8 תווים.',ePw2:'הסיסמאות לא זהות.',eExists:'כבר יש חשבון עם האימייל הזה. אפשר להתחבר.',eBad:'פרטי ההתחברות שגויים.',eFail:'לא הצלחנו לשמור. בדקו שהדפדפן מאפשר אחסון מקומי.',localNote:'גרסה בלי שרת: החשבון וכל מה שתפרסמו נשמרים בדפדפן הזה בלבד. משתמשים במכשירים אחרים לא יראו אותם, ואין שחזור סיסמה.',logout:'התנתקות',welcome:'נרשמתם! עכשיו יוצרים פרופיל.',hello:'התחברתם.',bye:'התנתקתם.',mkProfile:'יצירת פרופיל',mAdmin:'ניהול האתר',
+ authCta:'הרשמה / התחברות',login:'התחברות',register:'הרשמה',email:'אימייל',emailOrUser:'אימייל או שם משתמש',pw:'סיסמה',pw2:'אימות סיסמה',pwHint:'לפחות 8 תווים',doLogin:'התחברות',doReg:'יצירת חשבון',eEmail:'כתובת האימייל לא תקינה.',ePw:'הסיסמה צריכה לפחות 8 תווים.',ePw2:'הסיסמאות לא זהות.',eExists:'כבר יש חשבון עם האימייל הזה. אפשר להתחבר.',eBad:'פרטי ההתחברות שגויים.',eFail:'לא הצלחנו לשמור. בדקו שהדפדפן מאפשר אחסון מקומי.',localNote:'גרסה בלי שרת: החשבון וכל מה שתפרסמו נשמרים בדפדפן הזה בלבד. משתמשים במכשירים אחרים לא יראו אותם, ואין שחזור סיסמה.',regPending:'ההרשמה התקבלה. החשבון יופעל אחרי אישור המנהל, ועד אז אפשר לצפות בלבד.',regRej:'בקשת ההרשמה נדחתה.',regOk:'החשבון אושר! אפשר להתחיל.',apprNote:'כתובת האימייל תישלח למנהל האתר לצורך אישור ההרשמה.',logout:'התנתקות',welcome:'נרשמתם! עכשיו יוצרים פרופיל.',hello:'התחברתם.',bye:'התנתקתם.',mkProfile:'יצירת פרופיל',mAdmin:'ניהול האתר',
  all:'כל הטראקים',favs:'מועדפים',noFav:'עוד לא שמרתם טראקים. לחצו על הלב כדי לשמור.',seek:'מיקום בטראק',track:n=>`טראק ${n}`},
 en:{skip:'Skip to content',search:'Search',srPh:'Search the site…',srNone:x=>`No results for "${x}"`,srQuick:'Quick jump',srNav:'↑↓ to navigate',srGo:'Enter to open',srEsc:'Esc to close',
  tSec:'Section',tNews:'News',tMag:'Magazine',tHist:'History',tEv:'Event',tFaq:'FAQ',tPoll:'Poll',tMem:'Community member',demo:'demo',
@@ -1848,7 +1857,7 @@ en:{skip:'Skip to content',search:'Search',srPh:'Search the site…',srNone:x=>`
  share:'Share',copied:'Link copied',cal:'Add to calendar',next:'Next event',d:'days',h:'hours',m:'min',s:'sec',today:'Today!',
  plRegion:'Music player',play:'Play',pause:'Pause',prev:'Previous track',next2:'Next track',vol:'Volume',mute:'Mute',fav:'Save to favourites',unfav:'Remove from favourites',favd:'Saved to favourites',unfavd:'Removed from favourites',
  queue:'Playlist',expand:'Expanded player and playlist',closeP:'Close player',loading:'Loading the sets…',plFail:'The player couldn’t load here. Click again to open SoundCloud.',plErr:'That track didn’t load. Trying the next one.',onSC:'Listen on SoundCloud',
- authCta:'Sign up / Log in',login:'Log in',register:'Sign up',email:'Email',emailOrUser:'Email or username',pw:'Password',pw2:'Confirm password',pwHint:'At least 8 characters',doLogin:'Log in',doReg:'Create account',eEmail:'That email address isn’t valid.',ePw:'The password needs at least 8 characters.',ePw2:'The passwords don’t match.',eExists:'An account with this email already exists. You can log in.',eBad:'Wrong login details.',eFail:'Couldn’t save. Check that the browser allows local storage.',localNote:'No-server version: your account and everything you post stay in this browser only. People on other devices won’t see them, and passwords can’t be recovered.',logout:'Log out',welcome:'You’re signed up! Now create your profile.',hello:'You’re logged in.',bye:'You’re logged out.',mkProfile:'Create profile',mAdmin:'Site admin',
+ authCta:'Sign up / Log in',login:'Log in',register:'Sign up',email:'Email',emailOrUser:'Email or username',pw:'Password',pw2:'Confirm password',pwHint:'At least 8 characters',doLogin:'Log in',doReg:'Create account',eEmail:'That email address isn’t valid.',ePw:'The password needs at least 8 characters.',ePw2:'The passwords don’t match.',eExists:'An account with this email already exists. You can log in.',eBad:'Wrong login details.',eFail:'Couldn’t save. Check that the browser allows local storage.',localNote:'No-server version: your account and everything you post stay in this browser only. People on other devices won’t see them, and passwords can’t be recovered.',regPending:'Sign-up received. Your account will be activated once the admin approves it; until then you can only view.',regRej:'Your sign-up request was declined.',regOk:'Your account was approved! You can start.',apprNote:'Your email address will be sent to the site admin to approve the sign-up.',logout:'Log out',welcome:'You’re signed up! Now create your profile.',hello:'You’re logged in.',bye:'You’re logged out.',mkProfile:'Create profile',mAdmin:'Site admin',
  all:'All tracks',favs:'Favourites',noFav:'No saved tracks yet. Tap the heart to save one.',seek:'Track position',track:n=>`Track ${n}`}};
 const u=(k,...a)=>{const v=(U[TIL.lang()]||U.he)[k]??U.he[k];return typeof v==='function'?v(...a):v};
 TIL.u=u;TIL.share=o=>share(o);
@@ -2088,13 +2097,13 @@ const openAuth=(mode='login')=>{if(!A||authDlg)return;closePops();let email='';
   <label class="fld"><span>${esc(u(reg?'email':'emailOrUser'))}</span><input class="in" name="email" type="${reg?'email':'text'}" autocomplete="${reg?'email':'username'}" autocapitalize="none" spellcheck="false" dir="ltr" required value="${esc(email)}"></label>
   <label class="fld"><span>${esc(u('pw'))}</span><input class="in" name="pw" type="password" dir="ltr" autocomplete="${reg?'new-password':'current-password'}" minlength="8" required>${reg?`<small class="hint">${esc(u('pwHint'))}</small>`:''}</label>
   ${reg?`<label class="fld"><span>${esc(u('pw2'))}</span><input class="in" name="pw2" type="password" dir="ltr" autocomplete="new-password" minlength="8" required></label>`:''}
-  <p class="err" role="alert" hidden></p><button class="btn" type="submit">${esc(u(reg?'doReg':'doLogin'))}</button><p class="note lnote">${esc(u('localNote'))}</p>`;
+  <p class="err" role="alert" hidden></p><button class="btn" type="submit">${esc(u(reg?'doReg':'doLogin'))}</button>${reg&&A.approval?`<p class="note lnote">${esc(u('apprNote'))}</p>`:''}<p class="note lnote">${esc(u('localNote'))}</p>`;
   (email?f.pw:f.email).focus()};
  f.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;email=f.email.value;mode=b.dataset.m;draw()});
  f.addEventListener('submit',async e=>{e.preventDefault();const err=q('.err',f),btn=q('button[type=submit]',f),fail=k=>{err.textContent=u(k);err.hidden=false};err.hidden=true;
   const em=f.email.value.trim(),pw=f.pw.value;if(mode==='reg'?!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em):!em){fail(mode==='reg'?'eEmail':'eBad');f.email.focus();return}if(pw.length<8){fail(mode==='reg'?'ePw':'eBad');f.pw.focus();return}
   if(mode==='reg'&&pw!==f.pw2.value){fail('ePw2');f.pw2.focus();return}
-  btn.disabled=true;try{if(mode==='reg'){await A.register(em,pw);flashReload('welcome','profile')}else{await A.login(em,pw);flashReload('hello')}}
+  btn.disabled=true;try{if(mode==='reg'){await A.register(em,pw);A.session().appr==='ok'?flashReload('welcome','profile'):flashReload('regPending')}else{await A.login(em,pw);flashReload('hello')}}
   catch(x){btn.disabled=false;fail({email:'eEmail',weak:'ePw',exists:'eExists',bad:'eBad'}[x&&x.code]||'eFail')}});
  draw()};
 TIL.openAuth=m=>openAuth(m);
@@ -2102,6 +2111,7 @@ const joinBtn=q('.bar a.btn'),authBtn=document.createElement('button');authBtn.i
 authBtn.addEventListener('click',()=>openAuth('login'));
 joinBtn&&joinBtn.addEventListener('click',e=>{if(A&&!sessNow()){e.preventDefault();openAuth('login')}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(b&&A){e.preventDefault();openAuth(b.dataset.auth)}});
+if(A)claude.use('user').then(()=>{const s=sessNow();let f=null;try{f=sessionStorage.getItem('til-flash')}catch{}if(!s||f)return;if(s.appr!=='ok')setTimeout(()=>toast(u(s.appr==='rej'?'regRej':'regPending')),900);else if(s.fresh)setTimeout(()=>toast(u('regOk')),900)});
 const syncAuth=()=>{if(!A)return;const s=sessNow();authBtn.hidden=!!s;authBtn.setAttribute('aria-label',u('authCta'));if(joinBtn){joinBtn.hidden=!!s;if(!s)joinBtn.textContent=u('authCta')}};
 
 /* the community sheet animates once per opening, not on every re-render */
@@ -2122,7 +2132,7 @@ const $=id=>document.getElementById(id),q=(s,r=document)=>r.querySelector(s),qa=
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=TIL.toast,D=TIL.data,inClaude=typeof claude!=='undefined'&&!claude.shim;
 const M={
-he:{feed:'פיד הקהילה',fPh:'מה קורה ברחבה?',fImg:'תמונה',fSend:'פרסום',fNeed:'כדי לפרסם פוסט צריך להתחבר וליצור פרופיל.',fEmpty:'עוד אין פוסטים. הפוסט הראשון יכול להיות שלכם.',fSent:'הפוסט נשלח לאישור המנהל.',fPub:'הפוסט פורסם.',pend:'ממתין לאישור',rej:'נדחה',banned:'החשבון שלכם מושהה. אפשר לצפות בלבד.',big:'התמונה גדולה מדי (עד 8MB).',fail:'זה לא עבד. נסו שוב.',noAdmin:'לחשבון הזה אין הרשאת ניהול.',del:'מחיקה',again:'ללחוץ שוב לאישור',like:'לייק',
+he:{feed:'פיד הקהילה',fPh:'מה קורה ברחבה?',fImg:'תמונה',fSend:'פרסום',fNeed:'כדי לפרסם פוסט צריך להתחבר וליצור פרופיל.',fEmpty:'עוד אין פוסטים. הפוסט הראשון יכול להיות שלכם.',fSent:'הפוסט נשלח לאישור המנהל.',fPub:'הפוסט פורסם.',pend:'ממתין לאישור',rej:'נדחה',banned:'החשבון שלכם מושהה. אפשר לצפות בלבד.',roAcc:'החשבון ממתין לאישור המנהל. עד אז אפשר לצפות בלבד.',big:'התמונה גדולה מדי (עד 8MB).',fail:'זה לא עבד. נסו שוב.',noAdmin:'לחשבון הזה אין הרשאת ניהול.',del:'מחיקה',again:'ללחוץ שוב לאישור',like:'לייק',
  adm:'ניהול האתר',tPosts:'פוסטים',tUsers:'משתמשים',tPolls:'סקרים',tContent:'תוכן',tTheme:'עיצוב',tPub:'פרסום',
  modOn:'פוסטים חדשים דורשים אישור מנהל',pendOnly:'ממתינים',all:'הכול',approve:'אישור',reject:'דחייה',noPosts:'אין פוסטים להצגה.',ok:'מאושר',
  noUsers:'אין משתמשים רשומים.',sus:'השהיה',unsus:'ביטול השהיה',susd:'מושהה',admin:'מנהל',mkAdmin:'מינוי למנהל',rmAdmin:'הסרת ניהול',delUser:'מחיקת משתמש',you:'אתם',noProfile:'בלי פרופיל',delUserNote:'מחיקת משתמש מוחקת את הפרופיל, החברויות, הסטוריז, הפוסטים והסקרים שלו. תגובות והצבעות נשארות בלי שם.',
@@ -2130,7 +2140,7 @@ he:{feed:'פיד הקהילה',fPh:'מה קורה ברחבה?',fImg:'תמונה'
  kNews:'חדשות',kMag:'מגזין',kEv:'אירועים',add:'הוספה',edit:'עריכה',save:'שמירה',cancel:'ביטול',title:'כותרת',text:'טקסט',kick:'תווית (למשל: מדריך)',place:'מקום',date:'תאריך',hide:'הסתרה',show:'הצגה',builtin:'תוכן מובנה',mine:'תוכן שהוספתם',hidden:'מוסתר',saved:'נשמר.',need:'חסרים שדות חובה.',
  c1:'צבע ראשון (ורוד)',c2:'צבע אמצעי (קורל)',c3:'צבע שלישי (כתום)',rad:'עיגול פינות',fx:'אפקטים ברקע (חלקיקים ואייקונים צפים)',dmode:'מצב ברירת מחדל',dark:'כהה',light:'בהיר',h1a:'כותרת ראשית, שורה 1',h1b:'כותרת ראשית, שורה 2',lede:'טקסט פתיחה',reset:'איפוס לעיצוב המקורי',heroT:'טקסטים בראש העמוד (עברית)',
  pubT:'פרסום לכל הגולשים',pubP:'האתר רץ בלי שרת, ולכן תוכן ועיצוב ששמרתם כאן מופיעים רק בדפדפן הזה. כדי שכל הגולשים יראו אותם, מורידים את הקובץ content.json ומעלים אותו למאגר ב-GitHub במקום הקובץ הקיים.',pubC:'כאן השינויים נשמרים בשרת ומופיעים מיד לכל מי שיש לו גישה לעמוד. את הקובץ צריך רק כדי לעדכן גם את האתר ב-GitHub.',dl:'הורדת content.json',copy:'העתקה',copied:'הועתק.',imp:'טעינת קובץ content.json',impOk:'הקובץ נטען ונשמר.',impBad:'הקובץ לא תקין.',pubUsers:'משתמשים, פוסטים וסקרים לא נכללים בקובץ: בלי שרת הם נשמרים בדפדפן של כל גולש.'},
-en:{feed:'Community feed',fPh:'What’s happening on the dancefloor?',fImg:'Image',fSend:'Post',fNeed:'Log in and create a profile to post.',fEmpty:'No posts yet. The first one can be yours.',fSent:'Your post was sent for admin approval.',fPub:'Post published.',pend:'Awaiting approval',rej:'Rejected',banned:'Your account is suspended. You can only view.',big:'Image too large (max 8MB).',fail:'That didn’t work. Try again.',noAdmin:'This account has no admin access.',del:'Delete',again:'Click again to confirm',like:'Like',
+en:{feed:'Community feed',fPh:'What’s happening on the dancefloor?',fImg:'Image',fSend:'Post',fNeed:'Log in and create a profile to post.',fEmpty:'No posts yet. The first one can be yours.',fSent:'Your post was sent for admin approval.',fPub:'Post published.',pend:'Awaiting approval',rej:'Rejected',banned:'Your account is suspended. You can only view.',roAcc:'Your account is waiting for admin approval. Until then you can only view.',big:'Image too large (max 8MB).',fail:'That didn’t work. Try again.',noAdmin:'This account has no admin access.',del:'Delete',again:'Click again to confirm',like:'Like',
  adm:'Site admin',tPosts:'Posts',tUsers:'Users',tPolls:'Polls',tContent:'Content',tTheme:'Design',tPub:'Publish',
  modOn:'New posts need admin approval',pendOnly:'Pending',all:'All',approve:'Approve',reject:'Reject',noPosts:'No posts to show.',ok:'Approved',
  noUsers:'No registered users.',sus:'Suspend',unsus:'Unsuspend',susd:'Suspended',admin:'Admin',mkAdmin:'Make admin',rmAdmin:'Remove admin',delUser:'Delete user',you:'You',noProfile:'No profile',delUserNote:'Deleting a user removes their profile, friendships, stories, posts and polls. Comments and votes stay without a name.',
@@ -2169,9 +2179,9 @@ feed.innerHTML='<h3 class="fd-t"></h3><form class="card fd-f" id="fdForm" hidden
 sec.insertBefore(feed,q('.mtools',sec));
 const HEART='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/></svg>';
 const state=p=>{const a=X.appr.get(p.id);return a?(a.ok?'ok':'rej'):(X.cfg.modPosts?'pend':'ok')};
-const canPost=()=>!!(X.db&&X.uid&&!X.banned&&prof(X.uid));
+const canPost=()=>!!(X.db&&X.uid&&!X.banned&&!X.ro&&prof(X.uid));
 function renderFeed(){const f=$('fdForm');q('.fd-t',feed).textContent=m('feed');f.hidden=!canPost();f.t.placeholder=m('fPh');q('.fd-i span',f).textContent=fdFile?fdFile.name:m('fImg');q('button',f).textContent=m('fSend');
- const n=$('fdNote');n.hidden=canPost()||!X.ready;n.textContent=X.banned?m('banned'):m('fNeed');
+ const n=$('fdNote');n.hidden=canPost()||!X.ready;n.textContent=X.banned?m('banned'):X.ro?m('roAcc'):m('fNeed');
  const vis=X.posts.filter(p=>{const s=state(p);return s==='ok'||X.admin||p.by===X.uid});
  $('fdList').innerHTML=vis.length?vis.map(p=>{const s=state(p),lk=X.plk.get(p.id)||new Set(),mine=lk.has(X.uid),pr=prof(p.by);
   return`<article class="card fd-p${s!=='ok'?' dim':''}" data-id="${esc(p.id)}"><header><button type="button" class="fd-u" data-u="${esc(p.by)}">${C()?C().avHTML(pr):''}<span><b>${esc(name(p.by))}</b><small>${esc(ago(p.at))}</small></span></button>${s!=='ok'?`<span class="chip ${s}">${esc(m(s==='pend'?'pend':'rej'))}</span>`:''}</header>
@@ -2255,7 +2265,7 @@ let comKey='';TIL.on('com',()=>{const c=C(),k=c?c.S.profiles.size+':'+(c.me()?1:
  if(file.content||file.theme){applyContent();applyTheme()}
  let db=null,user=null;try{[db,user]=await Promise.all([claude.use('db'),claude.use('user')])}catch{}
  X.db=db;if(!db){X.ready=true;renderFeed();X.booted=true;return}
- if(user){X.uid=await user.id();X.admin=!!X.uid&&!!(await user.isOwner());X.banned=await TIL.banned(db,X.uid);const w=await user.can('data.write');if(X.uid&&w!==false&&!X.banned)X.assets=await claude.use('assets')}
+ if(user){X.uid=await user.id();X.admin=!!X.uid&&!!(await user.isOwner());X.banned=await TIL.banned(db,X.uid);const w=await user.can('data.write');X.ro=!!X.uid&&w===false;if(X.uid&&w!==false&&!X.banned)X.assets=await claude.use('assets')}
  if(X.banned)setTimeout(()=>toast(m('banned')),900);
  const quiet=()=>{},last={},chg=(k,v)=>{const j=JSON.stringify(v);if(last[k]===j)return false;last[k]=j;return true}; /* local snapshots fire on every write: act only on real changes */
  db.doc('site/content').onSnapshot(s=>{const d=s.exists?s.data():null;if(!chg('c',d))return;X.content={news:[],mag:[],tours:[],hide:[],...(d||file.content||{})};applyContent();draw()},quiet);
