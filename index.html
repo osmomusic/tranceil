@@ -800,7 +800,7 @@ en:{s4:'Hours per story',mk_t:'My community',mk_n:'Dana K.',mk_s:'Heading to the
  now:'just now',m:n=>`${n} min ago`,h:n=>`${n} h ago`,d:n=>`${n} days ago`}};
 let LANG='he';try{LANG=localStorage.getItem('til-lang')||'he'}catch{}
 if(!T[LANG])LANG='he';
-window.TIL={t:k=>T[LANG][k]??T.he[k],lang:()=>LANG,listeners:[],h:{}};TIL.on=(k,f)=>(TIL.h[k]=TIL.h[k]||[]).push(f);TIL.emit=k=>(TIL.h[k]||[]).forEach(f=>{try{f()}catch(e){console.error(e)}});
+window.TIL={t:k=>T[LANG][k]??T.he[k],lang:()=>LANG,listeners:[],h:{}};TIL.blob=id=>id?(typeof claude!=='undefined'&&claude.blobURL?claude.blobURL(id):'/_blob/'+encodeURIComponent(id)):'';TIL.on=(k,f)=>(TIL.h[k]=TIL.h[k]||[]).push(f);TIL.emit=k=>(TIL.h[k]||[]).forEach(f=>{try{f()}catch(e){console.error(e)}});
 const t=TIL.t;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -967,6 +967,68 @@ TIL.data={news,mag,hist,tours,faq,L};
 applyLang();onScroll();
 }
 </script>
+<script id="til-local">
+/* TranceIL local backend: runs only where no real backend exists (outside Claude).
+   Everything is kept in this browser (IndexedDB). Same API the page already uses: db, user, assets. */
+(()=>{
+if(typeof claude!=='undefined')return;
+const NAME='tranceil-local',docs=new Map(),blobs=new Map(),subs=new Set();
+let idb=null,pending=false;
+const bc='BroadcastChannel'in window?new BroadcastChannel(NAME):null;
+const clone=v=>JSON.parse(JSON.stringify(v));
+const rid=(n=20)=>{const a=crypto.getRandomValues(new Uint8Array(n));return[...a].map(b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('')};
+const openDB=()=>new Promise((res,rej)=>{const r=indexedDB.open(NAME,1);r.onupgradeneeded=()=>{r.result.createObjectStore('docs');r.result.createObjectStore('blobs')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const readAll=s=>new Promise((res,rej)=>{const out=[],c=idb.transaction(s).objectStore(s).openCursor();c.onsuccess=()=>{const k=c.result;if(k){out.push([k.key,k.value]);k.continue()}else res(out)};c.onerror=()=>rej(c.error)});
+const persist=(s,k,v)=>idb?new Promise((res,rej)=>{const t=idb.transaction(s,'readwrite');v===undefined?t.objectStore(s).delete(k):t.objectStore(s).put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}):Promise.resolve();
+const notify=()=>{if(pending)return;pending=true;setTimeout(()=>{pending=false;subs.forEach(f=>{try{f()}catch(e){console.error(e)}})},0)};
+const setDoc=async(path,data,remote)=>{data===undefined?docs.delete(path):docs.set(path,data);notify();if(!remote){await persist('docs',path,data);bc&&bc.postMessage({k:'doc',path,data})}};
+if(bc)bc.onmessage=e=>{const m=e.data||{};if(m.k==='doc')setDoc(m.path,m.data,true);else if(m.k==='blob'){blobs.set(m.id,m.url);notify()}else if(m.k==='session')location.reload()};
+const ready=(async()=>{try{idb=await openDB();for(const[k,v]of await readAll('docs'))docs.set(k,v);for(const[k,v]of await readAll('blobs'))blobs.set(k,v)}catch(e){idb=null;console.warn('TranceIL: no local storage, data will not persist',e)}})();
+
+/* ----- db ----- */
+const depth=p=>p.split('/').length;
+const snap=path=>{const d=docs.get(path);return{id:path.split('/').pop(),exists:d!==undefined,data:()=>d===undefined?undefined:clone(d),metadata:{fromCache:false,hasPendingWrites:false}}};
+const sub=f=>{subs.add(f);setTimeout(f,0);return()=>subs.delete(f)};
+function query(col,filters=[],ob=null,lim=1000){return{
+ where(f,op,v){return query(col,[...filters,[f,op,v]],ob,lim)},orderBy(f,d='asc'){return query(col,filters,[f,d],lim)},limit(n){return query(col,filters,ob,n)},
+ _run(){const pre=col+'/',dp=depth(col)+1;let ds=[];for(const k of docs.keys())if(k.startsWith(pre)&&depth(k)===dp)ds.push(snap(k));
+  ds=ds.filter(d=>{const x=d.data();return filters.every(([f,op,v])=>op==='=='?x[f]===v:op==='array-contains'?(x[f]||[]).includes(v):true)});
+  if(ob)ds.sort((a,b)=>{const x=a.data()[ob[0]],y=b.data()[ob[0]];return(x>y?1:x<y?-1:0)*(ob[1]==='desc'?-1:1)});return ds.slice(0,lim)},
+ async get(){await ready;const d=this._run();return{docs:d,size:d.length,empty:!d.length,metadata:{fromCache:false}}},
+ onSnapshot(next){return sub(()=>{const d=this._run();next({docs:d,size:d.length,empty:!d.length,docChanges:()=>[],metadata:{fromCache:false,hasPendingWrites:false}})})}}}
+function docRef(path){return{id:path.split('/').pop(),path,async get(){await ready;return snap(path)},async set(d){await setDoc(path,clone(d))},
+ async update(d){const c=docs.get(path);if(c===undefined)throw Object.assign(new Error('not found'),{code:'not_found'});await setDoc(path,{...c,...clone(d)})},
+ async delete(){await setDoc(path,undefined)},onSnapshot(next){return sub(()=>next(snap(path)))},collection(p){return colRef(path+'/'+p)}}}
+function colRef(path){return Object.assign(query(path),{path,doc(id){return docRef(path+'/'+(id||rid()))},async add(d){const r=this.doc();await r.set(d);return r}})}
+const db={doc:docRef,collection:colRef};
+
+/* ----- accounts: email + password, hashed with PBKDF2, never stored in plain text ----- */
+const SKEY='til-session',ITER=210000,enc=new TextEncoder();
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const derive=async(pw,salt,it)=>{const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},k,256))};
+const same=(a,b)=>{if(a.length!==b.length)return false;let r=0;for(let i=0;i<a.length;i++)r|=a.charCodeAt(i)^b.charCodeAt(i);return r===0};
+const normEmail=e=>String(e||'').trim().toLowerCase();
+const accPath=e=>'__auth/'+encodeURIComponent(e);
+let sess=null;try{sess=JSON.parse(localStorage.getItem(SKEY)||'null')}catch{}
+const setSession=s=>{sess=s;try{s?localStorage.setItem(SKEY,JSON.stringify(s)):localStorage.removeItem(SKEY)}catch{}bc&&bc.postMessage({k:'session'})};
+const auth={
+ session:()=>sess?{...sess}:null,
+ async register(email,pw){await ready;email=normEmail(email);if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))throw Object.assign(new Error('email'),{code:'email'});if(String(pw).length<8)throw Object.assign(new Error('weak'),{code:'weak'});
+  if(docs.has(accPath(email)))throw Object.assign(new Error('exists'),{code:'exists'});const salt=crypto.getRandomValues(new Uint8Array(16)),uid='u_'+rid(16);
+  await setDoc(accPath(email),{uid,salt:b64(salt),hash:await derive(pw,salt,ITER),it:ITER,at:Date.now()});setSession({uid,email});return{uid,email}},
+ async login(email,pw){await ready;email=normEmail(email);const a=docs.get(accPath(email));const salt=a?unb64(a.salt):new Uint8Array(16),h=await derive(pw,salt,a?a.it:ITER);
+  if(!a||!same(h,a.hash))throw Object.assign(new Error('bad'),{code:'bad'});setSession({uid:a.uid,email});return{uid:a.uid,email}},
+ logout(){setSession(null)}};
+const user={id:async()=>(await ready,sess?sess.uid:null),isOwner:async()=>false,can:async()=>(await ready,!!sess),canEdit:async()=>!!sess,profiles:async ids=>Object.fromEntries((ids||[]).map(i=>[i,{name:''}]))};
+
+/* ----- images: downscaled and kept in this browser ----- */
+const toDataURL=async file=>{try{const bm=await createImageBitmap(file),m=1400,s=Math.min(1,m/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.84)}
+ catch{return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(file)})}};
+const assets={async upload(file){await ready;const url=await toDataURL(file),id='b_'+rid(16);blobs.set(id,url);await persist('blobs',id,url);bc&&bc.postMessage({k:'blob',id,url});return{id,url}}};
+
+window.claude={local:1,shim:1,auth,blobURL:id=>blobs.get(id)||'',use:async k=>{await ready;return({db,user,assets})[k]??null}};
+})();
+</script>
 
 <script>
 {
@@ -1008,7 +1070,7 @@ const cards=new Map();
 const tally=pid=>{const v=st.votes.get(pid)||new Map();const counts={};let mine=null;for(const [u,o] of v){counts[o]=(counts[o]||0)+1;if(u===st.uid)mine=o}return{counts,total:v.size,mine}};
 const BARS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>';
 const makeCard=p=>{const el=document.createElement('article');el.className='card pc';el.dataset.id=p.id;
- el.innerHTML=`<button class="prow" type="button" aria-expanded="false"><span class="av" aria-hidden="true"></span><span class="pt"><b class="pq"></b><small><span class="who"></span> <span class="when"></span></small></span><span class="pst"><span class="s1">${BARS}<i class="vc num">0</i></span><span class="s2">${HEART}<i class="lc num">0</i></span><span class="s3">${CMT}<i class="cc num">0</i></span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="pbody"><div><div class="pin">${p.img?`<img src="/_blob/${encodeURIComponent(p.img)}" alt="" loading="lazy">`:''}<div class="po"></div><div class="pf"><button class="lk" type="button" aria-pressed="false">${HEART}<span class="lk-n num">0</span></button><span class="vt"></span><button class="shr" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="shr-t"></span></button><button class="del" type="button" hidden></button></div><div class="cw"><ul class="cl"></ul><form class="cf"><input class="in" maxlength="400"><button class="btn sm" type="submit"></button></form></div></div></div></div>`;
+ el.innerHTML=`<button class="prow" type="button" aria-expanded="false"><span class="av" aria-hidden="true"></span><span class="pt"><b class="pq"></b><small><span class="who"></span> <span class="when"></span></small></span><span class="pst"><span class="s1">${BARS}<i class="vc num">0</i></span><span class="s2">${HEART}<i class="lc num">0</i></span><span class="s3">${CMT}<i class="cc num">0</i></span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="pbody"><div><div class="pin">${p.img?`<img src="${esc(TIL.blob(p.img))}" alt="" loading="lazy">`:''}<div class="po"></div><div class="pf"><button class="lk" type="button" aria-pressed="false">${HEART}<span class="lk-n num">0</span></button><span class="vt"></span><button class="shr" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="shr-t"></span></button><button class="del" type="button" hidden></button></div><div class="cw"><ul class="cl"></ul><form class="cf"><input class="in" maxlength="400"><button class="btn sm" type="submit"></button></form></div></div></div></div>`;
  el.querySelector('.pq').textContent=p.q;return el};
 const updateCard=(el,p)=>{const x=tally(p.id),ro=!st.write,open=st.exp===p.id;
  el.classList.toggle('open',open);el.querySelector('.prow').setAttribute('aria-expanded',open);el.querySelector('.pbody').inert=!open;
@@ -1056,7 +1118,7 @@ list.addEventListener('submit',async e=>{const f=e.target.closest('.cf');if(!f)r
  assets=st.write?await claude.use('assets'):null;
  $('imgWrap').hidden=!assets;$('openNew').hidden=!st.write;
  const err=()=>{clearTimeout(timer);st.loaded=true;say('lerr');render()};
- db.collection('polls').orderBy('at','desc').limit(200).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);st.loaded=true;say(st.write?'':'ro')}
+ db.collection('polls').orderBy('at','desc').limit(200).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);st.loaded=true;say(st.write?'':(claude.local&&!st.uid?'login':'ro'))}
   st.polls=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.q&&Array.isArray(p.o));render()},err);
  db.collection('pv').onSnapshot(s=>{const m=new Map();s.docs.forEach(d=>{const v=d.data();if(!m.has(v.p))m.set(v.p,new Map());m.get(v.p).set(v.by,v.o)});st.votes=m;render()},err);
  db.collection('likes').onSnapshot(s=>{const m=new Map();s.docs.forEach(d=>{const v=d.data();if(!m.has(v.p))m.set(v.p,new Set());m.get(v.p).add(v.by)});st.likes=m;render()},err);
@@ -1102,7 +1164,7 @@ const GEN=['Uplifting Trance','Goa Trance','Psytrance','Progressive Trance','Tec
 const DAY=864e5;
 const ago=x=>{const m=Math.round((Date.now()-x)/60000);if(m<1)return tt('now');if(m<60)return tf('m',m);const h=Math.round(m/60);if(h<24)return tf('h',h);return tf('d',Math.round(h/24))};
 const okLink=u=>/^https:\/\/(open\.spotify\.com|spotify\.link|soundcloud\.com|on\.soundcloud\.com|m\.soundcloud\.com)\//i.test(u||'');
-const blob=id=>id?'/_blob/'+encodeURIComponent(id):'';
+const blob=id=>TIL.blob(id);
 
 let db=null,user=null,assets=null;
 const S={uid:null,write:false,loaded:false,profiles:new Map(),edges:new Map(),stories:new Map(),prefs:{hidden:[],saved:[],lr:{}},prefsLoaded:false,keys:null,myMsgs:[],inMsgs:new Map(),plain:new Map(),filter:'all',q:'',hub:null,tab:'profile',mtab:'conv',conv:null};
@@ -1163,7 +1225,7 @@ function renderStories(){const bar=$('storyBar');const vs=visibleStories();let h
 function renderTop(){const el=$('cTop');
  if(!S.loaded){el.innerHTML='';return}
  if(!db){el.innerHTML=`<p class="note">${esc(tt('login'))}</p>`;return}
- if(!S.write){el.innerHTML=`<p class="note">${esc(tt('ro'))}</p>`;return}
+ if(!S.write){el.innerHTML=claude.local&&!S.uid?`<div class="card join reveal shown"><div><h3>${esc(tt('joinT'))}</h3><p class="note" style="font-size:16px;margin-top:6px">${esc(tt('joinP'))}</p><p class="note lnote">${esc(TIL.u?TIL.u('localNote'):'')}</p></div><button class="btn" type="button" data-auth="reg">${esc(TIL.u?TIL.u('authCta'):'')}</button></div>`:`<p class="note">${esc(tt('ro'))}</p>`;return}
  if(!me()){el.innerHTML=`<div class="card join reveal shown"><div><h3>${esc(tt('joinT'))}</h3><p class="note" style="font-size:16px;margin-top:6px">${esc(tt('joinP'))}</p></div><button class="btn" data-act="edit">${esc(tt('joinB'))}</button></div>`;return}
  const p=me();if(el.querySelector('#stIn')){return}
  el.innerHTML=`<form class="card stBox" id="stForm">${avHTML(p).replace('class="av2','style="width:44px;height:44px" class="av2')}<label style="flex:1"><span style="position:absolute;inset-inline-start:-9999px">${esc(tt('status'))}</span><input class="in" id="stIn" maxlength="140" placeholder="${esc(tt('stPh'))}" value="${esc(p.st&&p.st.t||'')}"></label><select class="in" id="stVis" aria-label="${esc(tt('vis'))}"><option value="fr">${esc(tt('visF'))}</option><option value="all">${esc(tt('visA'))}</option></select><button class="btn sm" type="submit">${esc(tt('stPub'))}</button></form>`;
@@ -1315,7 +1377,7 @@ async function act(a,u,el){
  if(a==='newstory'){storyComposer();return}}
 document.getElementById('community').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act(b.dataset.act,b.dataset.u,b)});
 $('hubOpen').addEventListener('click',()=>openHub(me()?(incoming().length?'friends':'msgs'):'profile'));
-$('meBtn').addEventListener('click',e=>{if(me()&&TIL.meMenu)TIL.meMenu(e);else openHub('profile')});
+$('meBtn').addEventListener('click',e=>{if((me()||claude.local)&&TIL.meMenu)TIL.meMenu(e);else openHub('profile')});
 $('mSearch').addEventListener('input',e=>{S.q=e.target.value.trim();renderMembers()});
 $('mFilter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.filter=b.dataset.f;[...$('mFilter').children].forEach(c=>c.setAttribute('aria-pressed',c===b));renderMembers()});
 document.getElementById('community').addEventListener('submit',async e=>{if(e.target.id!=='stForm')return;e.preventDefault();const p=me();if(!p)return;const t=$('stIn').value.trim();const vis=$('stVis').value==='all'?'all':'fr';
@@ -1648,6 +1710,20 @@ body.has-pl{--pl:88px}
 .plx .wvc{display:block;width:100%;height:72px;flex:none}
 .plx .sc svg{width:16px;height:16px;flex:none}
 
+/* accounts */
+.auth{display:grid;gap:16px;padding:8px 24px 24px;overflow:auto}
+.auth .seg{justify-self:start}
+.auth .hint{display:block;margin-top:6px;color:var(--mute);font-size:13px}
+.auth .err{margin:0;padding:12px 16px;border-radius:16px;background:rgba(255,80,93,.12);border:1px solid rgba(255,80,93,.35);color:#FF8A93;font-weight:600;font-size:14.5px}
+[data-mode=light] .auth .err{color:#B3122D}
+.auth .btn{min-height:52px}
+.lnote{font-size:13.5px;line-height:1.5;margin:0}
+.join .lnote{margin-top:8px}
+#authBtn{display:none}
+@media(max-width:760px){#authBtn:not([hidden]){display:grid}}
+.menu.pop .mh{gap:12px}.menu.pop .mh small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.menu.pop{background:var(--bg2)}
+
 </style>
 <nav id="tab" aria-label="ניווט מהיר">
   <a href="#top" data-s="top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span data-u="tb_home"></span></a>
@@ -1692,6 +1768,7 @@ he:{skip:'דילוג לתוכן',search:'חיפוש',srPh:'חיפוש באתר�
  share:'שיתוף',copied:'הקישור הועתק',cal:'הוספה ליומן',next:'האירוע הקרוב',d:'ימים',h:'שעות',m:'דקות',s:'שניות',today:'היום!',
  plRegion:'נגן מוזיקה',play:'נגן',pause:'השהה',prev:'הטראק הקודם',next2:'הטראק הבא',vol:'עוצמת קול',mute:'השתקה',fav:'שמירה למועדפים',unfav:'הסרה מהמועדפים',favd:'נשמר למועדפים',unfavd:'הוסר מהמועדפים',
  queue:'רשימת השמעה',expand:'נגן מורחב ורשימת השמעה',closeP:'סגירת הנגן',loading:'טוען את הסטים…',plFail:'הנגן לא נטען כאן. לחיצה נוספת תפתח את SoundCloud.',plErr:'הטראק לא נטען. מנסים את הבא.',onSC:'האזנה ב-SoundCloud',
+ authCta:'הרשמה / התחברות',login:'התחברות',register:'הרשמה',email:'אימייל',pw:'סיסמה',pw2:'אימות סיסמה',pwHint:'לפחות 8 תווים',doLogin:'התחברות',doReg:'יצירת חשבון',eEmail:'כתובת האימייל לא תקינה.',ePw:'הסיסמה צריכה לפחות 8 תווים.',ePw2:'הסיסמאות לא זהות.',eExists:'כבר יש חשבון עם האימייל הזה. אפשר להתחבר.',eBad:'אימייל או סיסמה שגויים.',eFail:'לא הצלחנו לשמור. בדקו שהדפדפן מאפשר אחסון מקומי.',localNote:'גרסה בלי שרת: החשבון וכל מה שתפרסמו נשמרים בדפדפן הזה בלבד. משתמשים במכשירים אחרים לא יראו אותם, ואין שחזור סיסמה.',logout:'התנתקות',welcome:'נרשמתם! עכשיו יוצרים פרופיל.',hello:'התחברתם.',bye:'התנתקתם.',mkProfile:'יצירת פרופיל',
  all:'כל הטראקים',favs:'מועדפים',noFav:'עוד לא שמרתם טראקים. לחצו על הלב כדי לשמור.',seek:'מיקום בטראק',track:n=>`טראק ${n}`},
 en:{skip:'Skip to content',search:'Search',srPh:'Search the site…',srNone:x=>`No results for "${x}"`,srQuick:'Quick jump',srNav:'↑↓ to navigate',srGo:'Enter to open',srEsc:'Esc to close',
  tSec:'Section',tNews:'News',tMag:'Magazine',tHist:'History',tEv:'Event',tFaq:'FAQ',tPoll:'Poll',tMem:'Community member',demo:'demo',
@@ -1703,14 +1780,16 @@ en:{skip:'Skip to content',search:'Search',srPh:'Search the site…',srNone:x=>`
  share:'Share',copied:'Link copied',cal:'Add to calendar',next:'Next event',d:'days',h:'hours',m:'min',s:'sec',today:'Today!',
  plRegion:'Music player',play:'Play',pause:'Pause',prev:'Previous track',next2:'Next track',vol:'Volume',mute:'Mute',fav:'Save to favourites',unfav:'Remove from favourites',favd:'Saved to favourites',unfavd:'Removed from favourites',
  queue:'Playlist',expand:'Expanded player and playlist',closeP:'Close player',loading:'Loading the sets…',plFail:'The player couldn’t load here. Click again to open SoundCloud.',plErr:'That track didn’t load. Trying the next one.',onSC:'Listen on SoundCloud',
+ authCta:'Sign up / Log in',login:'Log in',register:'Sign up',email:'Email',pw:'Password',pw2:'Confirm password',pwHint:'At least 8 characters',doLogin:'Log in',doReg:'Create account',eEmail:'That email address isn’t valid.',ePw:'The password needs at least 8 characters.',ePw2:'The passwords don’t match.',eExists:'An account with this email already exists. You can log in.',eBad:'Wrong email or password.',eFail:'Couldn’t save. Check that the browser allows local storage.',localNote:'No-server version: your account and everything you post stay in this browser only. People on other devices won’t see them, and passwords can’t be recovered.',logout:'Log out',welcome:'You’re signed up! Now create your profile.',hello:'You’re logged in.',bye:'You’re logged out.',mkProfile:'Create profile',
  all:'All tracks',favs:'Favourites',noFav:'No saved tracks yet. Tap the heart to save one.',seek:'Track position',track:n=>`Track ${n}`}};
 const u=(k,...a)=>{const v=(U[TIL.lang()]||U.he)[k]??U.he[k];return typeof v==='function'?v(...a):v};
+TIL.u=u;
 const base=()=>location.origin+location.pathname;
 const share=async({title,url})=>{if(navigator.share){try{await navigator.share({title,url})}catch{}return}
  try{await navigator.clipboard.writeText(url);toast(u('copied'))}catch{const i=document.createElement('input');i.value=url;document.body.append(i);i.select();try{document.execCommand('copy');toast(u('copied'))}catch{}i.remove()}};
 const go=h=>{const e=q(h);e&&e.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
 const flash=el=>{if(!el)return;el.scrollIntoView({block:'center',inline:'center',behavior:RM?'auto':'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)};
-const I={sec:'<path d="M4 6h16M4 12h16M4 18h10"/>',news:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',mag:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/>',hist:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',ev:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',faq:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',poll:'<path d="M6 20V11M12 20V4M18 20v-7"/>',mem:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>',play:'<path d="M8 5l12 7-12 7z"/>',msg:'<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4z"/>',story:'<circle cx="12" cy="12" r="8.5" stroke-dasharray="4 3"/><path d="M12 8v8M8 12h8"/>',inst:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>',share:'<path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',note:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'};
+const I={sec:'<path d="M4 6h16M4 12h16M4 18h10"/>',news:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',mag:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/>',hist:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',ev:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',faq:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',poll:'<path d="M6 20V11M12 20V4M18 20v-7"/>',mem:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>',play:'<path d="M8 5l12 7-12 7z"/>',msg:'<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4z"/>',story:'<circle cx="12" cy="12" r="8.5" stroke-dasharray="4 3"/><path d="M12 8v8M8 12h8"/>',inst:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>',out:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h9"/>',share:'<path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',note:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 
 /* ---------- dialogs: sheet on mobile, modal on desktop ---------- */
@@ -1764,13 +1843,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closePops()});
 const C=()=>TIL.com;
 const ntItems=()=>{const c=C();if(!c||!c.me())return[];const out=[];c.incoming().forEach(id=>out.push({k:'req',id,p:c.S.profiles.get(id)}));c.friendsList().forEach(id=>{const n=c.unread(id);if(n)out.push({k:'msg',id,p:c.S.profiles.get(id),n})});return out};
 const renderNt=()=>{const c=C(),it=ntItems();$('ntMenu').innerHTML=`<div class="mh">${esc(u('nt'))}${it.length?`<small class="num">${it.length}</small>`:''}</div>`+(it.length?it.map(x=>`<button type="button" role="menuitem" data-k="${x.k}" data-id="${esc(x.id)}">${c.avHTML(x.p)}<span class="tx"><b>${esc(c.nm(x.p))}</b><small>${esc(x.k==='req'?u('ntReq'):u('ntMsg',x.n))}</small></span><i class="nw" aria-hidden="true"></i></button>`).join(''):`<p class="mt0">${esc(u('ntNone'))}</p>`)};
-const renderMe=()=>{const c=C(),p=c.me();$('meMenu').innerHTML=`<div class="mh">${esc(c.nm(p))}</div>`+[['profile','mem','mProfile'],['friends','sec','mFriends'],['msgs','msg','mMsgs'],['story','story','mStory']].map(([k,i,l])=>`<button type="button" role="menuitem" data-go="${k}">${ico(i)}<span class="tx"><b>${esc(u(l))}</b></span></button>`).join('')};
+const renderMe=()=>{const c=C(),p=c.me(),s=sessNow();$('meMenu').innerHTML=`<div class="mh"><span>${esc(p?c.nm(p):u('mProfile'))}</span>${s?`<small dir="ltr">${esc(s.email)}</small>`:''}</div>`+(p?[['profile','mem','mProfile'],['friends','sec','mFriends'],['msgs','msg','mMsgs'],['story','story','mStory']]:[['profile','mem','mkProfile']]).concat(A?[['logout','out','logout']]:[]).map(([k,i,l])=>`<button type="button" role="menuitem" data-go="${k}">${ico(i)}<span class="tx"><b>${esc(u(l))}</b></span></button>`).join('')};
 $('ntBtn').addEventListener('click',e=>{e.stopPropagation();togglePop($('ntBtn'),$('ntMenu'),renderNt)});
 $('ntMenu').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;closePops();b.dataset.k==='req'?C().openHub('friends'):C().openChat(b.dataset.id)});
 TIL.meMenu=e=>{e.stopPropagation();togglePop($('meBtn'),$('meMenu'),renderMe)};
-$('meMenu').addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b)return;closePops();const k=b.dataset.go;k==='story'?C().storyComposer():C().openHub(k)});
+$('meMenu').addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b)return;closePops();const k=b.dataset.go;if(k==='logout'){doLogout();return}k==='story'?C().storyComposer():C().openHub(k)});
 let prevN=null;
-const syncCom=()=>{const c=C();if(!c)return;const on=!!c.me();$('ntBtn').hidden=!on;if(!on){prevN=null;return}const it=ntItems(),req=it.filter(x=>x.k==='req').length,msg=it.reduce((a,x)=>a+(x.n||0),0),n=req+msg;
+const syncCom=()=>{const c=C();if(!c)return;if(after&&c.S.loaded){const a=after;after=null;if(a==='profile'&&!c.me())setTimeout(()=>c.openHub('profile'),350)}const on=!!c.me();$('ntBtn').hidden=!on;if(!on){prevN=null;return}const it=ntItems(),req=it.filter(x=>x.k==='req').length,msg=it.reduce((a,x)=>a+(x.n||0),0),n=req+msg;
  const bd=$('ntN');bd.hidden=!n;bd.textContent=n;$('ntBtn').setAttribute('aria-label',u('nt')+(n?` (${n})`:''));
  if(prevN&&c.S.loaded&&(req>prevN.req||msg>prevN.msg)){toast(req>prevN.req?u('ntNewReq'):u('ntNewMsg'));if(!RM){const b=$('ntBtn');b.classList.remove('ring');void b.offsetWidth;b.classList.add('ring')}}
  if(c.S.loaded)prevN={req,msg};if($('ntMenu').classList.contains('on'))renderNt();stats()};
@@ -1814,7 +1893,7 @@ document.addEventListener('keydown',e=>{const typing=/^(INPUT|TEXTAREA|SELECT)$/
 let dp=null;
 const openMore=()=>{const links=[['#magazine','mag'],['#history','hist'],['#events','ev'],['#faq','faq'],['#club','mem']].map(([h,i])=>{const a=q(`nav.main a[href="${h}"]`),t=a?a.textContent:(q(h+' h2')?.textContent||'');return t?`<a href="${h}">${ico(i)}<span>${esc(t)}</span></a>`:''}).join('');
  const lang=TIL.lang(),dark=document.documentElement.dataset.mode!=='light';
- const el=Dlg.open(`<div class="mrs">${links}<button class="row" type="button" data-a="player">${ico('note')}<span>${esc(u('mPlayer'))}</span></button>${dp?`<button class="row" type="button" data-a="install">${ico('inst')}<span>${esc(u('install'))}</span></button>`:''}
+ const el=Dlg.open(`<div class="mrs">${links}<button class="row" type="button" data-a="player">${ico('note')}<span>${esc(u('mPlayer'))}</span></button>${A?(sessNow()?`<button class="row" type="button" data-a="logout">${ico('out')}<span>${esc(u('logout'))}</span></button>`:`<button class="row" type="button" data-a="auth">${ico('mem')}<span>${esc(u('authCta'))}</span></button>`):''}${dp?`<button class="row" type="button" data-a="install">${ico('inst')}<span>${esc(u('install'))}</span></button>`:''}
   <h3>${esc(u('mLang'))}</h3><div class="seg2" role="group" aria-label="${esc(u('mLang'))}"><button type="button" data-lang="he" aria-pressed="${lang==='he'}">עברית</button><button type="button" data-lang="en" aria-pressed="${lang==='en'}">English</button></div>
   <h3>${esc(u('mTheme'))}</h3><div class="seg2" role="group" aria-label="${esc(u('mTheme'))}"><button type="button" data-th="dark" aria-pressed="${dark}">${esc(u('dark'))}</button><button type="button" data-th="light" aria-pressed="${!dark}">${esc(u('light'))}</button></div></div>`,{label:u('moreT')});
  el.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a){e.preventDefault();Dlg.close(el);setTimeout(()=>go(a.getAttribute('href')),80);return}
@@ -1822,7 +1901,9 @@ const openMore=()=>{const links=[['#magazine','mag'],['#history','hist'],['#even
   if(b.dataset.lang){Dlg.close(el);q(`#langMenu [data-lang="${b.dataset.lang}"]`)?.click();return}
   if(b.dataset.th){const cur=document.documentElement.dataset.mode==='light'?'light':'dark';Dlg.close(el);if(cur!==b.dataset.th)$('modeBtn').click();return}
   if(b.dataset.a==='player'){Dlg.close(el);Player.start()||window.open(Player.SRC,'_blank','noopener');return}
-  if(b.dataset.a==='install'){Dlg.close(el);installApp()}});
+  if(b.dataset.a==='install'){Dlg.close(el);installApp()}
+  if(b.dataset.a==='auth'){Dlg.close(el);openAuth('login')}
+  if(b.dataset.a==='logout'){Dlg.close(el);doLogout()}});
  q('a,button',el)?.focus()};
 $('tabMore').addEventListener('click',openMore);
 $('tab').addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;e.preventDefault();a.dataset.s==='top'?scrollTo({top:0,behavior:RM?'auto':'smooth'}):go(a.getAttribute('href'))});
@@ -1925,12 +2006,40 @@ const syncInstall=()=>{let b=$('pwa');if(!b){const f=q('footer .wrap')||q('foote
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;syncInstall()});addEventListener('appinstalled',()=>{dp=null;syncInstall()});
 if('serviceWorker'in navigator&&location.protocol==='https:'&&/(^|\.)github\.io$|(^|\.)tranceil\.co\.il$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
+/* ---------- accounts: email + password (local mode, no server) ---------- */
+const A=typeof claude!=='undefined'&&claude.local?claude.auth:null;
+const sessNow=()=>A?A.session():null;
+let after=null;try{after=sessionStorage.getItem('til-after');sessionStorage.removeItem('til-after');const f=sessionStorage.getItem('til-flash');if(f){sessionStorage.removeItem('til-flash');setTimeout(()=>toast(u(f)),700)}}catch{}
+const flashReload=(msg,aft)=>{try{sessionStorage.setItem('til-flash',msg);aft&&sessionStorage.setItem('til-after',aft)}catch{}location.reload()};
+const doLogout=()=>{if(!A)return;A.logout();flashReload('bye')};
+let authDlg=null;
+const openAuth=(mode='login')=>{if(!A||authDlg)return;closePops();let email='';
+ authDlg=Dlg.open('<form class="auth" novalidate></form>',{label:u('authCta'),onClose:()=>{authDlg=null}});const f=q('form',authDlg);
+ const draw=()=>{const reg=mode==='reg';f.innerHTML=`<div class="seg" role="group"><button type="button" data-m="login" aria-pressed="${!reg}">${esc(u('login'))}</button><button type="button" data-m="reg" aria-pressed="${reg}">${esc(u('register'))}</button></div>
+  <label class="fld"><span>${esc(u('email'))}</span><input class="in" name="email" type="email" autocomplete="email" inputmode="email" dir="ltr" required value="${esc(email)}"></label>
+  <label class="fld"><span>${esc(u('pw'))}</span><input class="in" name="pw" type="password" dir="ltr" autocomplete="${reg?'new-password':'current-password'}" minlength="8" required>${reg?`<small class="hint">${esc(u('pwHint'))}</small>`:''}</label>
+  ${reg?`<label class="fld"><span>${esc(u('pw2'))}</span><input class="in" name="pw2" type="password" dir="ltr" autocomplete="new-password" minlength="8" required></label>`:''}
+  <p class="err" role="alert" hidden></p><button class="btn" type="submit">${esc(u(reg?'doReg':'doLogin'))}</button><p class="note lnote">${esc(u('localNote'))}</p>`;
+  (email?f.pw:f.email).focus()};
+ f.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;email=f.email.value;mode=b.dataset.m;draw()});
+ f.addEventListener('submit',async e=>{e.preventDefault();const err=q('.err',f),btn=q('button[type=submit]',f),fail=k=>{err.textContent=u(k);err.hidden=false};err.hidden=true;
+  const em=f.email.value.trim(),pw=f.pw.value;if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){fail('eEmail');f.email.focus();return}if(pw.length<8){fail(mode==='reg'?'ePw':'eBad');f.pw.focus();return}
+  if(mode==='reg'&&pw!==f.pw2.value){fail('ePw2');f.pw2.focus();return}
+  btn.disabled=true;try{if(mode==='reg'){await A.register(em,pw);flashReload('welcome','profile')}else{await A.login(em,pw);flashReload('hello')}}
+  catch(x){btn.disabled=false;fail({email:'eEmail',weak:'ePw',exists:'eExists',bad:'eBad'}[x&&x.code]||'eFail')}});
+ draw()};
+const joinBtn=q('.bar a.btn'),authBtn=document.createElement('button');authBtn.id='authBtn';authBtn.className='ib';authBtn.type='button';authBtn.hidden=true;authBtn.innerHTML=ico('mem');q('.ctl').insertBefore(authBtn,q('.ctl .hx-pop'));
+authBtn.addEventListener('click',()=>openAuth('login'));
+joinBtn&&joinBtn.addEventListener('click',e=>{if(A&&!sessNow()){e.preventDefault();openAuth('login')}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(b&&A){e.preventDefault();openAuth(b.dataset.auth)}});
+const syncAuth=()=>{if(!A)return;const s=sessNow();authBtn.hidden=!!s;authBtn.setAttribute('aria-label',u('authCta'));if(joinBtn){joinBtn.hidden=!!s;if(!s)joinBtn.textContent=u('authCta')}};
+
 /* the community sheet animates once per opening, not on every re-render */
 new MutationObserver(()=>{const h=$('hub');if(!h)return;if(h.hidden){h._seen=0;return}if(!h._seen){h._seen=1;h.classList.add('fresh');setTimeout(()=>h.classList.remove('fresh'),460)}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 
 /* ---------- language ---------- */
 const applyU=()=>{qa('[data-u]').forEach(e=>e.textContent=u(e.dataset.u));$('srBtn').setAttribute('aria-label',u('search')+' (Ctrl+K)');$('tab').setAttribute('aria-label',u('tabNav'));
- shrLabels();drawEv();stats();syncCom();syncInstall();Player.ui();requestAnimationFrame(sync)};
+ shrLabels();drawEv();stats();syncCom();syncInstall();syncAuth();Player.ui();requestAnimationFrame(sync)};
 TIL.listeners.push(applyU);applyU();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sync);
 }
