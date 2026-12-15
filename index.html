@@ -1917,7 +1917,7 @@ $('ntMenu').addEventListener('click',e=>{const b=e.target.closest('button[data-k
 TIL.meMenu=e=>{e.stopPropagation();togglePop($('meBtn'),$('meMenu'),renderMe)};
 $('meMenu').addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b)return;closePops();const k=b.dataset.go;if(k==='logout'){doLogout();return}if(k==='admin'){TIL.admin.open();return}k==='story'?C().storyComposer():C().openHub(k)});
 let prevN=null;
-const syncCom=()=>{const c=C();if(!c)return;if(after&&c.S.loaded){const a=after;after=null;if(a==='profile'&&!c.me())setTimeout(()=>c.openHub('profile'),350)}const on=!!c.me();$('ntBtn').hidden=!on;if(!on){prevN=null;return}const it=ntItems(),req=it.filter(x=>x.k==='req').length,msg=it.reduce((a,x)=>a+(x.n||0),0),n=req+msg;
+const syncCom=()=>{const c=C();if(!c)return;if(after&&c.S.loaded){const a=after;after=null;if(a==='profile'&&!c.me()&&location.hash!=='#admin')setTimeout(()=>c.openHub('profile'),350)}const on=!!c.me();$('ntBtn').hidden=!on;if(!on){prevN=null;return}const it=ntItems(),req=it.filter(x=>x.k==='req').length,msg=it.reduce((a,x)=>a+(x.n||0),0),n=req+msg;
  const bd=$('ntN');bd.hidden=!n;bd.textContent=n;$('ntBtn').setAttribute('aria-label',u('nt')+(n?` (${n})`:''));
  if(prevN&&c.S.loaded&&(req>prevN.req||msg>prevN.msg)){toast(req>prevN.req?u('ntNewReq'):u('ntNewMsg'));if(!RM){const b=$('ntBtn');b.classList.remove('belling');void b.offsetWidth;b.classList.add('belling')}}
  if(c.S.loaded)prevN={req,msg};if($('ntMenu').classList.contains('on'))renderNt();stats()};
@@ -2096,6 +2096,7 @@ const openAuth=(mode='login')=>{if(!A||authDlg)return;closePops();let email='';
   btn.disabled=true;try{if(mode==='reg'){await A.register(em,pw);flashReload('welcome','profile')}else{await A.login(em,pw);flashReload('hello')}}
   catch(x){btn.disabled=false;fail({email:'eEmail',weak:'ePw',exists:'eExists',bad:'eBad'}[x&&x.code]||'eFail')}});
  draw()};
+TIL.openAuth=m=>openAuth(m);
 const joinBtn=q('.bar a.btn'),authBtn=document.createElement('button');authBtn.id='authBtn';authBtn.className='ib';authBtn.type='button';authBtn.hidden=true;authBtn.innerHTML=ico('mem');q('.ctl').insertBefore(authBtn,q('.ctl .hx-pop'));
 authBtn.addEventListener('click',()=>openAuth('login'));
 joinBtn&&joinBtn.addEventListener('click',e=>{if(A&&!sessNow()){e.preventDefault();openAuth('login')}});
@@ -2120,7 +2121,7 @@ const $=id=>document.getElementById(id),q=(s,r=document)=>r.querySelector(s),qa=
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=TIL.toast,D=TIL.data,inClaude=typeof claude!=='undefined'&&!claude.shim;
 const M={
-he:{feed:'פיד הקהילה',fPh:'מה קורה ברחבה?',fImg:'תמונה',fSend:'פרסום',fNeed:'כדי לפרסם פוסט צריך להתחבר וליצור פרופיל.',fEmpty:'עוד אין פוסטים. הפוסט הראשון יכול להיות שלכם.',fSent:'הפוסט נשלח לאישור המנהל.',fPub:'הפוסט פורסם.',pend:'ממתין לאישור',rej:'נדחה',banned:'החשבון שלכם מושהה. אפשר לצפות בלבד.',big:'התמונה גדולה מדי (עד 8MB).',fail:'זה לא עבד. נסו שוב.',del:'מחיקה',again:'ללחוץ שוב לאישור',like:'לייק',
+he:{feed:'פיד הקהילה',fPh:'מה קורה ברחבה?',fImg:'תמונה',fSend:'פרסום',fNeed:'כדי לפרסם פוסט צריך להתחבר וליצור פרופיל.',fEmpty:'עוד אין פוסטים. הפוסט הראשון יכול להיות שלכם.',fSent:'הפוסט נשלח לאישור המנהל.',fPub:'הפוסט פורסם.',pend:'ממתין לאישור',rej:'נדחה',banned:'החשבון שלכם מושהה. אפשר לצפות בלבד.',big:'התמונה גדולה מדי (עד 8MB).',fail:'זה לא עבד. נסו שוב.',noAdmin:'לחשבון הזה אין הרשאת ניהול.',del:'מחיקה',again:'ללחוץ שוב לאישור',like:'לייק',
  adm:'ניהול האתר',tPosts:'פוסטים',tUsers:'משתמשים',tPolls:'סקרים',tContent:'תוכן',tTheme:'עיצוב',tPub:'פרסום',
  modOn:'פוסטים חדשים דורשים אישור מנהל',pendOnly:'ממתינים',all:'הכול',approve:'אישור',reject:'דחייה',noPosts:'אין פוסטים להצגה.',ok:'מאושר',
  noUsers:'אין משתמשים רשומים.',sus:'השהיה',unsus:'ביטול השהיה',susd:'מושהה',admin:'מנהל',mkAdmin:'מינוי למנהל',rmAdmin:'הסרת ניהול',delUser:'מחיקת משתמש',you:'אתם',noProfile:'בלי פרופיל',delUserNote:'מחיקת משתמש מוחקת את הפרופיל, החברויות, הסטוריז, הפוסטים והסקרים שלו. תגובות והצבעות נשארות בלי שם.',
@@ -2128,7 +2129,7 @@ he:{feed:'פיד הקהילה',fPh:'מה קורה ברחבה?',fImg:'תמונה'
  kNews:'חדשות',kMag:'מגזין',kEv:'אירועים',add:'הוספה',edit:'עריכה',save:'שמירה',cancel:'ביטול',title:'כותרת',text:'טקסט',kick:'תווית (למשל: מדריך)',place:'מקום',date:'תאריך',hide:'הסתרה',show:'הצגה',builtin:'תוכן מובנה',mine:'תוכן שהוספתם',hidden:'מוסתר',saved:'נשמר.',need:'חסרים שדות חובה.',
  c1:'צבע ראשון (ורוד)',c2:'צבע אמצעי (קורל)',c3:'צבע שלישי (כתום)',rad:'עיגול פינות',fx:'אפקטים ברקע (חלקיקים ואייקונים צפים)',dmode:'מצב ברירת מחדל',dark:'כהה',light:'בהיר',h1a:'כותרת ראשית, שורה 1',h1b:'כותרת ראשית, שורה 2',lede:'טקסט פתיחה',reset:'איפוס לעיצוב המקורי',heroT:'טקסטים בראש העמוד (עברית)',
  pubT:'פרסום לכל הגולשים',pubP:'האתר רץ בלי שרת, ולכן תוכן ועיצוב ששמרתם כאן מופיעים רק בדפדפן הזה. כדי שכל הגולשים יראו אותם, מורידים את הקובץ content.json ומעלים אותו למאגר ב-GitHub במקום הקובץ הקיים.',pubC:'כאן השינויים נשמרים בשרת ומופיעים מיד לכל מי שיש לו גישה לעמוד. את הקובץ צריך רק כדי לעדכן גם את האתר ב-GitHub.',dl:'הורדת content.json',copy:'העתקה',copied:'הועתק.',imp:'טעינת קובץ content.json',impOk:'הקובץ נטען ונשמר.',impBad:'הקובץ לא תקין.',pubUsers:'משתמשים, פוסטים וסקרים לא נכללים בקובץ: בלי שרת הם נשמרים בדפדפן של כל גולש.'},
-en:{feed:'Community feed',fPh:'What’s happening on the dancefloor?',fImg:'Image',fSend:'Post',fNeed:'Log in and create a profile to post.',fEmpty:'No posts yet. The first one can be yours.',fSent:'Your post was sent for admin approval.',fPub:'Post published.',pend:'Awaiting approval',rej:'Rejected',banned:'Your account is suspended. You can only view.',big:'Image too large (max 8MB).',fail:'That didn’t work. Try again.',del:'Delete',again:'Click again to confirm',like:'Like',
+en:{feed:'Community feed',fPh:'What’s happening on the dancefloor?',fImg:'Image',fSend:'Post',fNeed:'Log in and create a profile to post.',fEmpty:'No posts yet. The first one can be yours.',fSent:'Your post was sent for admin approval.',fPub:'Post published.',pend:'Awaiting approval',rej:'Rejected',banned:'Your account is suspended. You can only view.',big:'Image too large (max 8MB).',fail:'That didn’t work. Try again.',noAdmin:'This account has no admin access.',del:'Delete',again:'Click again to confirm',like:'Like',
  adm:'Site admin',tPosts:'Posts',tUsers:'Users',tPolls:'Polls',tContent:'Content',tTheme:'Design',tPub:'Publish',
  modOn:'New posts need admin approval',pendOnly:'Pending',all:'All',approve:'Approve',reject:'Reject',noPosts:'No posts to show.',ok:'Approved',
  noUsers:'No registered users.',sus:'Suspend',unsus:'Unsuspend',susd:'Suspended',admin:'Admin',mkAdmin:'Make admin',rmAdmin:'Remove admin',delUser:'Delete user',you:'You',noProfile:'No profile',delUserNote:'Deleting a user removes their profile, friendships, stories, posts and polls. Comments and votes stay without a name.',
@@ -2218,7 +2219,7 @@ const delUser=async id=>{const db=X.db;for(const p of ['profiles/','edges/','st/
  for(const p of X.posts.filter(x=>x.by===id))await delPost(p.id).catch(()=>{});if(TIL.polls)for(const p of TIL.polls.st.polls.filter(x=>x.by===id))await db.doc('polls/'+p.id).delete().catch(()=>{});
  if(claude.local){try{await claude.auth.admin.remove(id)}catch{}accts=await claude.auth.admin.list().catch(()=>[])}};
 const open=async()=>{if(!X.admin||dlg)return;if(claude.local)accts=await claude.auth.admin.list().catch(()=>[]);
- dlg=TIL.Dlg.open(`<div class="adm"><div class="adm-h"><h2>${esc(m('adm'))}</h2><button type="button" class="ib" data-a="close" aria-label="×"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="tabs adm-t" role="tablist"></div><div class="adm-b"></div></div>`,{tall:true,label:m('adm'),onClose:()=>{dlg=null;editing=null;applyTheme()}});
+ dlg=TIL.Dlg.open(`<div class="adm"><div class="adm-h"><h2>${esc(m('adm'))}</h2><button type="button" class="ib" data-a="close" aria-label="×"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="tabs adm-t" role="tablist"></div><div class="adm-b"></div></div>`,{tall:true,label:m('adm'),onClose:()=>{dlg=null;editing=null;applyTheme();if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search)}});
  q('.bs',dlg).classList.add('wide');
  dlg.addEventListener('click',async e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;editing=null;applyTheme();draw();return}
   const p=e.target.closest('[data-pf]');if(p){pf=p.dataset.pf;draw();return}const c=e.target.closest('[data-ck]');if(c){ck=c.dataset.ck;editing=null;draw();return}
@@ -2252,7 +2253,7 @@ let comKey='';TIL.on('com',()=>{const c=C(),k=c?c.S.profiles.size+':'+(c.me()?1:
  const fromFile=()=>{X.content={news:[],mag:[],tours:[],hide:[],...(file.content||{})};X.theme=file.theme||{};if(file.cfg)X.cfg={modPosts:true,...file.cfg}};fromFile();
  if(file.content||file.theme){applyContent();applyTheme()}
  let db=null,user=null;try{[db,user]=await Promise.all([claude.use('db'),claude.use('user')])}catch{}
- X.db=db;if(!db){X.ready=true;renderFeed();return}
+ X.db=db;if(!db){X.ready=true;renderFeed();X.booted=true;return}
  if(user){X.uid=await user.id();X.admin=!!X.uid&&!!(await user.isOwner());X.banned=await TIL.banned(db,X.uid);const w=await user.can('data.write');if(X.uid&&w!==false&&!X.banned)X.assets=await claude.use('assets')}
  if(X.banned)setTimeout(()=>toast(m('banned')),900);
  const quiet=()=>{},last={},chg=(k,v)=>{const j=JSON.stringify(v);if(last[k]===j)return false;last[k]=j;return true}; /* local snapshots fire on every write: act only on real changes */
@@ -2264,7 +2265,10 @@ let comKey='';TIL.on('com',()=>{const c=C(),k=c?c.S.profiles.size+':'+(c.me()?1:
  db.collection('plk').onSnapshot(s=>{if(!chg('k',s.docs.map(d=>d.id)))return;const mp=new Map();s.docs.forEach(d=>{const v=d.data();if(!mp.has(v.p))mp.set(v.p,new Set());mp.get(v.p).add(v.by)});X.plk=mp;renderFeed()},quiet);
  db.collection('bans').onSnapshot(s=>{const l=s.docs.filter(d=>d.data().sus).map(d=>d.id);if(!chg('b',l))return;X.bans=new Set(l);if(dlg&&tab==='users')draw()},quiet);
  db.collection('blk').onSnapshot(s=>{const l=s.docs.map(d=>d.id);if(!chg('q',l))return;TIL.blk=new Set(l);TIL.polls&&TIL.polls.st.loaded&&TIL.polls.render();if(dlg&&tab==='polls')draw()},quiet);
- if(location.hash==='#admin'&&X.admin)open()})();
+ X.booted=true;gate()})();
+/* /admin (or #admin): open the panel, or ask for a login first */
+function gate(){if(location.hash!=='#admin'||!X.booted)return;if(X.admin){open();return}if(!X.uid&&TIL.openAuth){TIL.openAuth('login');return}toast(m('noAdmin'))}
+addEventListener('hashchange',gate);
 }
 
 </script>
