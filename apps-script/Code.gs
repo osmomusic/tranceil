@@ -23,6 +23,13 @@ function esc_(s) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
 }
+/** נייד ישראלי (05X ועוד 7 ספרות) או מספר בינלאומי שמתחיל ב-+. בדיקת מבנה בלבד. */
+function phone_(v) {
+  var p = String(v || '').replace(/[\s\-().]/g, '');
+  if (/^(\+|00)?972/.test(p)) p = '0' + p.replace(/^(\+|00)?972/, '').replace(/^0/, '');
+  if (/^05\d{8}$/.test(p)) return /(\d)\1{6}$/.test(p) ? null : p;
+  return /^\+[1-9]\d{7,14}$/.test(p) && !/(\d)\1{7}$/.test(p) ? p : null;
+}
 function page_(title, body) {
   return HtmlService.createHtmlOutput(
     '<div dir="rtl" style="font-family:Arial,sans-serif;max-width:480px;margin:48px auto;padding:24px;border-radius:16px;background:#10111C;color:#F8F9FC;text-align:center">' +
@@ -42,11 +49,13 @@ function doPost(e) {
       rec0.s = b.s;
       rec0.done = Date.now();
       p0.setProperty('r_' + did, JSON.stringify(rec0));
-      return json_({ ok: true, s: rec0.s, email: rec0.email });
+      return json_({ ok: true, s: rec0.s, email: rec0.email, phone: rec0.phone || '' });
     }
     if (b.a !== 'register') return json_({ ok: false, e: 'bad' });
     const email = String(b.email || '').trim().toLowerCase().slice(0, 160);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, e: 'email' });
+    const phone = phone_(b.phone);
+    if (!phone) return json_({ ok: false, e: 'phone' });
 
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
@@ -59,14 +68,17 @@ function doPost(e) {
         const old = JSON.parse(p.getProperty('r_' + known) || 'null');
         if (old) return json_({ ok: true, id: known, s: old.s }); // אותה כתובת: לא שולחים מייל נוסף
       }
+      const pidx = 'p_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, phone, Utilities.Charset.UTF_8)).slice(0, 22);
+      if (p.getProperty(pidx)) return json_({ ok: false, e: 'phoneUsed' }); // מספר אחד, חשבון אחד
       const day = 'd_' + Utilities.formatDate(new Date(), 'UTC', 'yyyyMMdd');
       const n = Number(p.getProperty(day) || 0);
       if (n >= MAX_PER_DAY) return json_({ ok: false, e: 'busy' });
 
       const id = Utilities.getUuid().replace(/-/g, '');
       const k = Utilities.getUuid().replace(/-/g, '');
-      p.setProperty('r_' + id, JSON.stringify({ email: email, s: 'pending', k: k, at: Date.now() }));
+      p.setProperty('r_' + id, JSON.stringify({ email: email, phone: phone, s: 'pending', k: k, at: Date.now() }));
       p.setProperty(idx, id);
+      p.setProperty(pidx, id);
       p.setProperty(day, String(n + 1));
 
       const base = SITE_URL + '?appr=' + id + '&k=' + k + '&do=';
@@ -74,11 +86,12 @@ function doPost(e) {
       MailApp.sendEmail({
         to: TO || Session.getEffectiveUser().getEmail(),
         subject: SITE + ': בקשת הרשמה חדשה — ' + email,
-        body: 'נרשם חדש מבקש להצטרף ל-' + SITE + '.\n\nאימייל: ' + email + '\nזמן: ' + when +
+        body: 'נרשם חדש מבקש להצטרף ל-' + SITE + '.\n\nאימייל: ' + email + '\nטלפון: ' + phone + '\nזמן: ' + when +
           '\n\nאישור: ' + base + 'approve\nדחייה: ' + base + 'reject',
         htmlBody: '<div dir="rtl" style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6">' +
           '<h2 style="margin:0 0 8px">בקשת הרשמה חדשה ל-' + SITE + '</h2>' +
           '<p style="margin:0 0 4px"><b>אימייל:</b> <span dir="ltr">' + esc_(email) + '</span></p>' +
+          '<p style="margin:0 0 4px"><b>טלפון:</b> <span dir="ltr">' + esc_(phone) + '</span></p>' +
           '<p style="margin:0 0 20px"><b>זמן:</b> ' + when + '</p>' +
           '<a href="' + base + 'approve" style="display:inline-block;padding:12px 24px;border-radius:12px;background:#FF8533;color:#16070E;font-weight:bold;text-decoration:none">אישור ההרשמה</a>' +
           '&nbsp;&nbsp;<a href="' + base + 'reject" style="display:inline-block;padding:12px 24px;border-radius:12px;border:1px solid #999;color:#333;text-decoration:none">דחייה</a>' +
@@ -103,7 +116,7 @@ function doGet(e) {
 
   if (q.a === 'info') {
     if (!rec || !q.k || q.k !== rec.k) return json_({ ok: false, e: 'link' });
-    return json_({ ok: true, s: rec.s, email: rec.email });
+    return json_({ ok: true, s: rec.s, email: rec.email, phone: rec.phone || '' });
   }
   return page_(SITE, '<p>שירות אישור הנרשמים פעיל.</p>');
 }
