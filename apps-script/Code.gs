@@ -13,6 +13,7 @@
 const SITE = 'TranceIL';
 const MAX_PER_DAY = 80; // תקרת מיילים ביום, מתחת למכסת Gmail
 const TO = ''; // לאן לשלוח את הבקשות. ריק = לחשבון שפרס את הסקריפט
+const SITE_URL = 'https://osmomusic.github.io/tranceil/'; // קישורי האישור במייל נפתחים באתר, והאתר פונה לכאן
 
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
@@ -32,6 +33,17 @@ function page_(title, body) {
 function doPost(e) {
   try {
     const b = JSON.parse((e.postData && e.postData.contents) || '{}');
+    if (b.a === 'decide') {
+      const p0 = PropertiesService.getScriptProperties();
+      const did = String(b.id || '').replace(/[^a-f0-9]/g, '').slice(0, 40);
+      const rec0 = did ? JSON.parse(p0.getProperty('r_' + did) || 'null') : null;
+      if (!rec0 || !b.k || b.k !== rec0.k) return json_({ ok: false, e: 'link' });
+      if (b.s !== 'ok' && b.s !== 'rej') return json_({ ok: false, e: 'bad' });
+      rec0.s = b.s;
+      rec0.done = Date.now();
+      p0.setProperty('r_' + did, JSON.stringify(rec0));
+      return json_({ ok: true, s: rec0.s, email: rec0.email });
+    }
     if (b.a !== 'register') return json_({ ok: false, e: 'bad' });
     const email = String(b.email || '').trim().toLowerCase().slice(0, 160);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, e: 'email' });
@@ -57,7 +69,7 @@ function doPost(e) {
       p.setProperty(idx, id);
       p.setProperty(day, String(n + 1));
 
-      const base = ScriptApp.getService().getUrl() + '?id=' + id + '&k=' + k + '&a=';
+      const base = SITE_URL + '?appr=' + id + '&k=' + k + '&do=';
       const when = Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'dd/MM/yyyy HH:mm');
       MailApp.sendEmail({
         to: TO || Session.getEffectiveUser().getEmail(),
@@ -70,7 +82,7 @@ function doPost(e) {
           '<p style="margin:0 0 20px"><b>זמן:</b> ' + when + '</p>' +
           '<a href="' + base + 'approve" style="display:inline-block;padding:12px 24px;border-radius:12px;background:#FF8533;color:#16070E;font-weight:bold;text-decoration:none">אישור ההרשמה</a>' +
           '&nbsp;&nbsp;<a href="' + base + 'reject" style="display:inline-block;padding:12px 24px;border-radius:12px;border:1px solid #999;color:#333;text-decoration:none">דחייה</a>' +
-          '<p style="color:#777;font-size:13px;margin-top:20px">אחרי לחיצה תופיע בקשת אישור נוספת, כדי שסורקי קישורים במייל לא יאשרו בטעות.</p></div>'
+          '<p style="color:#777;font-size:13px;margin-top:20px">הקישור נפתח באתר, ושם מאשרים בלחיצה נוספת. כך סורקי קישורים במייל לא יאשרו בטעות.</p></div>'
       });
       return json_({ ok: true, id: id, s: 'pending' });
     } finally {
@@ -89,21 +101,9 @@ function doGet(e) {
 
   if (q.a === 'status') return json_({ ok: !!rec, s: rec ? rec.s : 'none' });
 
-  if (q.a === 'approve' || q.a === 'reject') {
-    if (!rec || !q.k || q.k !== rec.k) return page_('הקישור לא תקין', '<p>לא נמצאה בקשת הרשמה מתאימה.</p>');
-    const ok = q.a === 'approve';
-    if (q.go !== '1') {
-      const url = ScriptApp.getService().getUrl() + '?id=' + id + '&k=' + rec.k + '&a=' + q.a + '&go=1';
-      return page_(ok ? 'לאשר את ההרשמה?' : 'לדחות את ההרשמה?',
-        '<p dir="ltr" style="font-size:18px">' + esc_(rec.email) + '</p>' +
-        '<a target="_top" href="' + url + '" style="display:inline-block;margin-top:12px;padding:12px 28px;border-radius:12px;background:#FF8533;color:#16070E;font-weight:bold;text-decoration:none">' +
-        (ok ? 'כן, לאשר' : 'כן, לדחות') + '</a>');
-    }
-    rec.s = ok ? 'ok' : 'rej';
-    rec.done = Date.now();
-    p.setProperty('r_' + id, JSON.stringify(rec));
-    return page_(ok ? 'ההרשמה אושרה' : 'ההרשמה נדחתה',
-      '<p dir="ltr">' + esc_(rec.email) + '</p><p>אפשר לסגור את החלון.</p>');
+  if (q.a === 'info') {
+    if (!rec || !q.k || q.k !== rec.k) return json_({ ok: false, e: 'link' });
+    return json_({ ok: true, s: rec.s, email: rec.email });
   }
   return page_(SITE, '<p>שירות אישור הנרשמים פעיל.</p>');
 }
