@@ -800,7 +800,7 @@ en:{s4:'Hours per story',mk_t:'My community',mk_n:'Dana K.',mk_s:'Heading to the
  now:'just now',m:n=>`${n} min ago`,h:n=>`${n} h ago`,d:n=>`${n} days ago`}};
 let LANG='he';try{LANG=localStorage.getItem('til-lang')||'he'}catch{}
 if(!T[LANG])LANG='he';
-window.TIL={t:k=>T[LANG][k]??T.he[k],lang:()=>LANG,listeners:[],h:{}};TIL.blob=id=>id?(typeof claude!=='undefined'&&claude.blobURL?claude.blobURL(id):'/_blob/'+encodeURIComponent(id)):'';TIL.on=(k,f)=>(TIL.h[k]=TIL.h[k]||[]).push(f);TIL.emit=k=>(TIL.h[k]||[]).forEach(f=>{try{f()}catch(e){console.error(e)}});
+window.TIL={t:k=>T[LANG][k]??T.he[k],lang:()=>LANG,listeners:[],h:{}};TIL.banned=async(db,uid)=>{if(!db||!uid)return false;try{const s=await db.doc('bans/'+uid).get();return!!(s.exists&&s.data().sus)}catch{return false}};TIL.blob=id=>id?(typeof claude!=='undefined'&&claude.blobURL?claude.blobURL(id):'/_blob/'+encodeURIComponent(id)):'';TIL.on=(k,f)=>(TIL.h[k]=TIL.h[k]||[]).push(f);TIL.emit=k=>(TIL.h[k]||[]).forEach(f=>{try{f()}catch(e){console.error(e)}});
 const t=TIL.t;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -963,7 +963,7 @@ new IntersectionObserver(es=>{visible=es[0].isIntersecting;cancelAnimationFrame(
  const step=d=>{hold(4500);const c=el.children[0];const w=c?c.getBoundingClientRect().width+16:300;const p=magPeriod();let x=el.scrollLeft;if(d<0&&x-w<0){x+=p;el.scrollLeft=x}else if(d>0&&x+w>p*2-el.clientWidth){x-=p;el.scrollLeft=x}el.scrollTo({left:x+d*w,behavior:RM?'auto':'smooth'})};
  $('magL').addEventListener('click',()=>step(-1));$('magR').addEventListener('click',()=>step(1));
  requestAnimationFrame(tickMag)}
-TIL.data={news,mag,hist,tours,faq,L};
+TIL.data={news,mag,hist,tours,faq,L};TIL.redraw=()=>applyLang();
 applyLang();onScroll();
 }
 </script>
@@ -1011,15 +1011,22 @@ const normEmail=e=>String(e||'').trim().toLowerCase();
 const accPath=e=>'__auth/'+encodeURIComponent(e);
 let sess=null;try{sess=JSON.parse(localStorage.getItem(SKEY)||'null')}catch{}
 const setSession=s=>{sess=s;try{s?localStorage.setItem(SKEY,JSON.stringify(s)):localStorage.removeItem(SKEY)}catch{}bc&&bc.postMessage({k:'session'})};
+const accounts=()=>[...docs].filter(([k])=>k.startsWith('__auth/')).map(([k,v])=>({email:decodeURIComponent(k.slice(7)),...v}));
+/* the first account created in this browser is the admin, unless a role was set explicitly */
+const roleOf=uid=>{const all=accounts();const a=all.find(x=>x.uid===uid);if(!a)return null;if(a.role)return a.role;if(all.some(x=>x.role==='admin'))return'user';return all.sort((x,y)=>x.at-y.at)[0].uid===uid?'admin':'user'};
+const needAdmin=()=>{if(!sess||roleOf(sess.uid)!=='admin')throw Object.assign(new Error('forbidden'),{code:'forbidden'})};
 const auth={
- session:()=>sess?{...sess}:null,
+ session:()=>sess?{...sess,role:roleOf(sess.uid)}:null,
+ admin:{async list(){await ready;needAdmin();return accounts().map(a=>({uid:a.uid,email:a.email,at:a.at,role:roleOf(a.uid)}))},
+  async setRole(uid,role){await ready;needAdmin();const a=accounts().find(x=>x.uid===uid);if(!a)return;const{email,...rest}=a;await setDoc(accPath(email),{...rest,role})},
+  async remove(uid){await ready;needAdmin();if(uid===sess.uid)throw Object.assign(new Error('self'),{code:'self'});const a=accounts().find(x=>x.uid===uid);if(a)await setDoc(accPath(a.email),undefined)}},
  async register(email,pw){await ready;email=normEmail(email);if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))throw Object.assign(new Error('email'),{code:'email'});if(String(pw).length<8)throw Object.assign(new Error('weak'),{code:'weak'});
   if(docs.has(accPath(email)))throw Object.assign(new Error('exists'),{code:'exists'});const salt=crypto.getRandomValues(new Uint8Array(16)),uid='u_'+rid(16);
   await setDoc(accPath(email),{uid,salt:b64(salt),hash:await derive(pw,salt,ITER),it:ITER,at:Date.now()});setSession({uid,email});return{uid,email}},
  async login(email,pw){await ready;email=normEmail(email);const a=docs.get(accPath(email));const salt=a?unb64(a.salt):new Uint8Array(16),h=await derive(pw,salt,a?a.it:ITER);
   if(!a||!same(h,a.hash))throw Object.assign(new Error('bad'),{code:'bad'});setSession({uid:a.uid,email});return{uid:a.uid,email}},
  logout(){setSession(null)}};
-const user={id:async()=>(await ready,sess?sess.uid:null),isOwner:async()=>false,can:async()=>(await ready,!!sess),canEdit:async()=>!!sess,profiles:async ids=>Object.fromEntries((ids||[]).map(i=>[i,{name:''}]))};
+const user={id:async()=>(await ready,sess?sess.uid:null),isOwner:async()=>(await ready,!!sess&&roleOf(sess.uid)==='admin'),can:async()=>(await ready,!!sess),canEdit:async()=>!!sess,profiles:async ids=>Object.fromEntries((ids||[]).map(i=>[i,{name:''}]))};
 
 /* ----- images: downscaled and kept in this browser ----- */
 const toDataURL=async file=>{try{const bm=await createImageBitmap(file),m=1400,s=Math.min(1,m/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.84)}
@@ -1084,13 +1091,13 @@ const updateCard=(el,p)=>{const x=tally(p.id),ro=!st.write,open=st.exp===p.id;
  const cf=el.querySelector('.cf');cf.hidden=ro;const ci=cf.querySelector('input');ci.placeholder=t('cph');ci.setAttribute('aria-label',t('cph'));cf.querySelector('button').textContent=t('send');
  el.querySelector('.cl').innerHTML=cm.length?cm.map(c=>`<li><b>${esc(nameOf(c.by))} · ${esc(ago(c.at))}</b>${esc(c.t)}</li>`).join(''):`<li class="note">${esc(t('noc'))}</li>`};
 const score=p=>(st.likes.get(p.id)?.size||0)*2+(st.votes.get(p.id)?.size||0)+(st.cms.get(p.id)?.length||0)*2;
-const render=()=>{if(!st.loaded)return;TIL.emit('polls');const ps=[...st.polls].sort(st.sort==='top'?(a,b)=>score(b)-score(a)||b.at-a.at:(a,b)=>b.at-a.at);
+const render=()=>{if(!st.loaded)return;TIL.emit('polls');const ps=st.polls.filter(p=>st.owner||!(TIL.blk&&TIL.blk.has(p.id))).sort(st.sort==='top'?(a,b)=>score(b)-score(a)||b.at-a.at:(a,b)=>b.at-a.at);
  list.querySelectorAll('.skel,.empty').forEach(e=>e.remove());
  const ids=new Set(ps.map(p=>p.id));for(const [id,el] of cards)if(!ids.has(id)){el.remove();cards.delete(id)}
  if(!ps.length){list.insertAdjacentHTML('beforeend',`<div class="card empty"><h3>${esc(t('emptyT'))}</h3><p class="note">${esc(st.write?t('emptyW'):t('emptyR'))}</p></div>`);return}
  ps.forEach((p,i)=>{let el=cards.get(p.id);if(!el){el=makeCard(p);cards.set(p.id,el)}updateCard(el,p);if(list.children[i]!==el&&!el.contains(document.activeElement))list.insertBefore(el,list.children[i]||null)});
  resolveNames()};
-TIL.polls={st,open:id=>{const p=st.polls.find(x=>x.id===id);if(!p)return false;const prev=st.exp;st.exp=id;for(const i of [prev,id]){const q=st.polls.find(x=>x.id===i),c=cards.get(i);if(q&&c)updateCard(c,q)}const c=cards.get(id);if(c)setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),60);return true}};
+TIL.polls={st,render:()=>render(),open:id=>{const p=st.polls.find(x=>x.id===id);if(!p)return false;const prev=st.exp;st.exp=id;for(const i of [prev,id]){const q=st.polls.find(x=>x.id===i),c=cards.get(i);if(q&&c)updateCard(c,q)}const c=cards.get(id);if(c)setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),60);return true}};
 TIL.pollsRender=()=>{for(const p of st.polls){const el=cards.get(p.id);if(el)updateCard(el,p)}};
 const say=k=>{status.dataset.k=k||'';status.textContent=k?t(k):''};
 TIL.listeners.push(()=>{render();if(status.dataset.k)status.textContent=t(status.dataset.k)});
@@ -1114,7 +1121,7 @@ list.addEventListener('submit',async e=>{const f=e.target.closest('.cf');if(!f)r
  const timer=setTimeout(()=>{if(!st.loaded)say('slow')},10000);
  if(typeof claude==='undefined')window.claude={shim:1,use:async()=>null};[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
  if(!db){clearTimeout(timer);st.loaded=true;say('login');render();return}
- if(user){st.uid=await user.id();st.owner=(await user.isOwner())??false;const w=await user.can('data.write');st.write=!!st.uid&&w!==false}
+ if(user){st.uid=await user.id();st.owner=(await user.isOwner())??false;const w=await user.can('data.write');st.write=!!st.uid&&w!==false&&!(await TIL.banned(db,st.uid))}
  assets=st.write?await claude.use('assets'):null;
  $('imgWrap').hidden=!assets;$('openNew').hidden=!st.write;
  const err=()=>{clearTimeout(timer);st.loaded=true;say('lerr');render()};
@@ -1234,7 +1241,7 @@ function renderHead(){$('cEye').textContent=tt('eye');$('cTitle').textContent=tt
  const hb=$('hubOpen');hb.hidden=!(S.write&&S.loaded&&db);hb.textContent=me()?tt('hubMy'):tt('hubJoin');
  $('mSearch').placeholder=tt('search');$('mSearchL').textContent=tt('search');
  const fb=$('mFilter').children;fb[0].textContent=tt('all');fb[1].textContent=tt('fronly');fb[1].hidden=!me();
- const mb=$('meBtn');mb.hidden=!(S.write&&db);const p=me();const n=badgeN();
+ const mb=$('meBtn');mb.hidden=!((S.write||(claude.local&&S.uid))&&db);const p=me();const n=badgeN();
  mb.innerHTML=(p?avHTML(p):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>');
  mb.setAttribute('aria-label',p?tt('hubMy'):tt('hubJoin'));TIL.emit('com')}
 const incoming=()=>[...S.profiles.keys()].filter(u=>rel(u)==='inc');
@@ -1419,7 +1426,7 @@ TIL.com={S,me,incoming,unread,unreadAll,friendsList,openHub,closeHub,openProfile
  const timer=setTimeout(()=>{if(!S.loaded){$('members').innerHTML=`<div class="card empty"><p class="note">${esc(tt('slow'))}</p></div>`}},10000);
  if(typeof claude==='undefined')window.claude={shim:1,use:async()=>null};[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
  if(!db){clearTimeout(timer);S.loaded=true;$('members').innerHTML='';renderAll();return}
- if(user){S.uid=await user.id();const w=await user.can('data.write');S.write=!!S.uid&&w!==false}
+ if(user){S.uid=await user.id();const w=await user.can('data.write');S.write=!!S.uid&&w!==false&&!(await TIL.banned(db,S.uid))}
  assets=S.write?await claude.use('assets'):null;
  const err=()=>{clearTimeout(timer);S.loaded=true;renderAll()};
  db.collection('profiles').limit(1000).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);S.loaded=true}
@@ -1724,6 +1731,66 @@ body.has-pl{--pl:88px}
 .menu.pop .mh{gap:12px}.menu.pop .mh small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
 .menu.pop{background:var(--bg2)}
 
+/* ===== feed ===== */
+#feed{margin:24px 0 32px;display:grid;gap:16px}
+.fd-t{font-size:20px;font-weight:800}
+.fd-f{padding:16px;display:grid;gap:12px}
+.fd-f textarea{min-height:64px;padding:12px 16px;resize:vertical;line-height:1.5}
+.fd-r{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.fd-i{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px dashed var(--line2);cursor:pointer;font-weight:600;font-size:14px;color:var(--mute);max-width:60%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fd-i input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.fd-i:focus-within{outline:2px solid var(--org);outline-offset:3px}
+#fdList{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.fd-p{padding:16px;display:grid;gap:12px;align-content:start}
+.fd-p.dim{border-style:dashed}
+.fd-p header{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.fd-u{display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;cursor:pointer;text-align:start;min-width:0}
+.fd-u .av2{width:44px;height:44px}
+.fd-u span{display:grid;line-height:1.3}.fd-u small{color:var(--mute);font-size:13px}
+.fd-x{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.fd-img{width:100%;max-height:420px;object-fit:cover;border-radius:16px;display:block}
+.fd-p footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fd-p .lk{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:var(--surf);cursor:pointer;font-weight:700}
+.fd-p .lk:disabled{cursor:default;opacity:.7}
+.fd-p .del{border:0;background:none;color:var(--mute);cursor:pointer;font-size:14px;min-height:40px;padding:0 8px}
+.chip{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--line2);white-space:nowrap}
+.chip.pend{color:var(--orgt);border-color:rgba(255,133,51,.4);background:rgba(255,133,51,.1)}
+.chip.rej{color:#FF8A93;border-color:rgba(255,80,93,.4);background:rgba(255,80,93,.1)}
+[data-mode=light] .chip.rej{color:#B3122D}
+.chip.ok{color:#5FD6A0;border-color:rgba(95,214,160,.4);background:rgba(95,214,160,.1)}
+[data-mode=light] .chip.ok{color:#0E7A4B}
+.pc.blkd{opacity:.5;border-style:dashed}
+.no-fx #fx,.no-fx #sparks,.no-fx .hf,.no-fx .mwave,.no-fx #glow{display:none}
+/* ===== admin ===== */
+.bs.wide{width:min(980px,100%)}
+.adm{display:flex;flex-direction:column;min-height:0;flex:1}
+.adm-h{display:flex;align-items:center;justify-content:space-between;padding:16px 24px 8px}
+.adm-h h2{font-size:24px}
+.adm-t{display:flex;gap:4px;padding:0 16px 12px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
+.adm-t button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:14px;background:none;font-weight:700;color:var(--mute);cursor:pointer}
+.adm-t button[aria-selected=true]{background:var(--surf2);color:var(--ink)}
+.adm-b{padding:16px 24px 24px;overflow:auto;display:grid;gap:12px;align-content:start;flex:1}
+.adm-b h4{margin:12px 0 0;font-size:15px;color:var(--mute)}
+.adm-b .note{margin:0}
+.arow{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:16px;background:var(--surf);border:1px solid var(--line)}
+.arow .at{min-width:0;flex:1}.arow .at b{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.arow .at b small{color:var(--mute);font-weight:500}
+.arow .at p{margin:4px 0 0;color:var(--mute);font-size:14.5px;overflow-wrap:anywhere;white-space:pre-wrap}
+.arow .at img{margin-top:8px;max-width:200px;max-height:140px;border-radius:12px;display:block}
+.aa{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.sbtn.dng{color:#FF8A93;border-color:rgba(255,80,93,.4)}[data-mode=light] .sbtn.dng{color:#B3122D}
+.adm-sw{display:flex;align-items:center;gap:12px;font-weight:600;cursor:pointer}
+.adm-sw input{width:20px;height:20px;accent-color:#FF8533}
+.adm-f{display:grid;gap:16px;padding:0}
+form.card.adm-f{padding:16px}
+.adm-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
+.adm-f input[type=color]{width:100%;height:48px;border-radius:16px;border:1px solid var(--line2);background:var(--field);padding:4px;cursor:pointer}
+.adm-f .aa{justify-content:flex-start}
+.adm-j{font:13px/1.5 ui-monospace,Menlo,monospace;padding:12px;resize:vertical}
+.adm-up{position:relative;cursor:pointer;overflow:hidden}.adm-up input{position:absolute;inset:0;opacity:0;cursor:pointer}
+@media(max-width:640px){.arow{flex-direction:column;align-items:stretch}.aa{justify-content:flex-start}.adm-h{padding:8px 16px}.adm-b{padding:16px}}
+.adm-b .seg{justify-self:start}
+[dir=rtl] .arow .em{text-align:right}
+
 </style>
 <nav id="tab" aria-label="ניווט מהיר">
   <a href="#top" data-s="top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span data-u="tb_home"></span></a>
@@ -1768,7 +1835,7 @@ he:{skip:'דילוג לתוכן',search:'חיפוש',srPh:'חיפוש באתר�
  share:'שיתוף',copied:'הקישור הועתק',cal:'הוספה ליומן',next:'האירוע הקרוב',d:'ימים',h:'שעות',m:'דקות',s:'שניות',today:'היום!',
  plRegion:'נגן מוזיקה',play:'נגן',pause:'השהה',prev:'הטראק הקודם',next2:'הטראק הבא',vol:'עוצמת קול',mute:'השתקה',fav:'שמירה למועדפים',unfav:'הסרה מהמועדפים',favd:'נשמר למועדפים',unfavd:'הוסר מהמועדפים',
  queue:'רשימת השמעה',expand:'נגן מורחב ורשימת השמעה',closeP:'סגירת הנגן',loading:'טוען את הסטים…',plFail:'הנגן לא נטען כאן. לחיצה נוספת תפתח את SoundCloud.',plErr:'הטראק לא נטען. מנסים את הבא.',onSC:'האזנה ב-SoundCloud',
- authCta:'הרשמה / התחברות',login:'התחברות',register:'הרשמה',email:'אימייל',pw:'סיסמה',pw2:'אימות סיסמה',pwHint:'לפחות 8 תווים',doLogin:'התחברות',doReg:'יצירת חשבון',eEmail:'כתובת האימייל לא תקינה.',ePw:'הסיסמה צריכה לפחות 8 תווים.',ePw2:'הסיסמאות לא זהות.',eExists:'כבר יש חשבון עם האימייל הזה. אפשר להתחבר.',eBad:'אימייל או סיסמה שגויים.',eFail:'לא הצלחנו לשמור. בדקו שהדפדפן מאפשר אחסון מקומי.',localNote:'גרסה בלי שרת: החשבון וכל מה שתפרסמו נשמרים בדפדפן הזה בלבד. משתמשים במכשירים אחרים לא יראו אותם, ואין שחזור סיסמה.',logout:'התנתקות',welcome:'נרשמתם! עכשיו יוצרים פרופיל.',hello:'התחברתם.',bye:'התנתקתם.',mkProfile:'יצירת פרופיל',
+ authCta:'הרשמה / התחברות',login:'התחברות',register:'הרשמה',email:'אימייל',pw:'סיסמה',pw2:'אימות סיסמה',pwHint:'לפחות 8 תווים',doLogin:'התחברות',doReg:'יצירת חשבון',eEmail:'כתובת האימייל לא תקינה.',ePw:'הסיסמה צריכה לפחות 8 תווים.',ePw2:'הסיסמאות לא זהות.',eExists:'כבר יש חשבון עם האימייל הזה. אפשר להתחבר.',eBad:'אימייל או סיסמה שגויים.',eFail:'לא הצלחנו לשמור. בדקו שהדפדפן מאפשר אחסון מקומי.',localNote:'גרסה בלי שרת: החשבון וכל מה שתפרסמו נשמרים בדפדפן הזה בלבד. משתמשים במכשירים אחרים לא יראו אותם, ואין שחזור סיסמה.',logout:'התנתקות',welcome:'נרשמתם! עכשיו יוצרים פרופיל.',hello:'התחברתם.',bye:'התנתקתם.',mkProfile:'יצירת פרופיל',mAdmin:'ניהול האתר',
  all:'כל הטראקים',favs:'מועדפים',noFav:'עוד לא שמרתם טראקים. לחצו על הלב כדי לשמור.',seek:'מיקום בטראק',track:n=>`טראק ${n}`},
 en:{skip:'Skip to content',search:'Search',srPh:'Search the site…',srNone:x=>`No results for "${x}"`,srQuick:'Quick jump',srNav:'↑↓ to navigate',srGo:'Enter to open',srEsc:'Esc to close',
  tSec:'Section',tNews:'News',tMag:'Magazine',tHist:'History',tEv:'Event',tFaq:'FAQ',tPoll:'Poll',tMem:'Community member',demo:'demo',
@@ -1780,10 +1847,10 @@ en:{skip:'Skip to content',search:'Search',srPh:'Search the site…',srNone:x=>`
  share:'Share',copied:'Link copied',cal:'Add to calendar',next:'Next event',d:'days',h:'hours',m:'min',s:'sec',today:'Today!',
  plRegion:'Music player',play:'Play',pause:'Pause',prev:'Previous track',next2:'Next track',vol:'Volume',mute:'Mute',fav:'Save to favourites',unfav:'Remove from favourites',favd:'Saved to favourites',unfavd:'Removed from favourites',
  queue:'Playlist',expand:'Expanded player and playlist',closeP:'Close player',loading:'Loading the sets…',plFail:'The player couldn’t load here. Click again to open SoundCloud.',plErr:'That track didn’t load. Trying the next one.',onSC:'Listen on SoundCloud',
- authCta:'Sign up / Log in',login:'Log in',register:'Sign up',email:'Email',pw:'Password',pw2:'Confirm password',pwHint:'At least 8 characters',doLogin:'Log in',doReg:'Create account',eEmail:'That email address isn’t valid.',ePw:'The password needs at least 8 characters.',ePw2:'The passwords don’t match.',eExists:'An account with this email already exists. You can log in.',eBad:'Wrong email or password.',eFail:'Couldn’t save. Check that the browser allows local storage.',localNote:'No-server version: your account and everything you post stay in this browser only. People on other devices won’t see them, and passwords can’t be recovered.',logout:'Log out',welcome:'You’re signed up! Now create your profile.',hello:'You’re logged in.',bye:'You’re logged out.',mkProfile:'Create profile',
+ authCta:'Sign up / Log in',login:'Log in',register:'Sign up',email:'Email',pw:'Password',pw2:'Confirm password',pwHint:'At least 8 characters',doLogin:'Log in',doReg:'Create account',eEmail:'That email address isn’t valid.',ePw:'The password needs at least 8 characters.',ePw2:'The passwords don’t match.',eExists:'An account with this email already exists. You can log in.',eBad:'Wrong email or password.',eFail:'Couldn’t save. Check that the browser allows local storage.',localNote:'No-server version: your account and everything you post stay in this browser only. People on other devices won’t see them, and passwords can’t be recovered.',logout:'Log out',welcome:'You’re signed up! Now create your profile.',hello:'You’re logged in.',bye:'You’re logged out.',mkProfile:'Create profile',mAdmin:'Site admin',
  all:'All tracks',favs:'Favourites',noFav:'No saved tracks yet. Tap the heart to save one.',seek:'Track position',track:n=>`Track ${n}`}};
 const u=(k,...a)=>{const v=(U[TIL.lang()]||U.he)[k]??U.he[k];return typeof v==='function'?v(...a):v};
-TIL.u=u;
+TIL.u=u;TIL.share=o=>share(o);
 const base=()=>location.origin+location.pathname;
 const share=async({title,url})=>{if(navigator.share){try{await navigator.share({title,url})}catch{}return}
  try{await navigator.clipboard.writeText(url);toast(u('copied'))}catch{const i=document.createElement('input');i.value=url;document.body.append(i);i.select();try{document.execCommand('copy');toast(u('copied'))}catch{}i.remove()}};
@@ -1801,9 +1868,10 @@ const Dlg={stack:[],
 document.addEventListener('keydown',e=>{const d=Dlg.stack.at(-1);if(!d)return;
  if(e.key==='Escape'){e.stopPropagation();Dlg.close(d);return}
  if(e.key==='Tab'){const f=qa('button:not([disabled]),a[href],input,[tabindex]:not([tabindex="-1"])',d).filter(x=>x.offsetParent!==null);if(!f.length)return;const a=f[0],b=f.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}}},true);
+TIL.Dlg=Dlg;TIL.ico=k=>ico(k);
 /* swipe a sheet down to close it */
 {let sw=null;
- document.addEventListener('touchstart',e=>{if(innerWidth>760)return;const sh=e.target.closest('.bs,.ovl .sheet');if(!sh)return;const sc=e.target.closest('.cmd-l,.plx,.mrs,.sbd,.menu');const r=sh.getBoundingClientRect(),y=e.touches[0].clientY;if(sc&&sc.scrollTop>0&&y-r.top>64)return;if(e.target.closest('input,textarea,select,canvas'))return;sw={sh,y,dy:0}},{passive:true});
+ document.addEventListener('touchstart',e=>{if(innerWidth>760)return;const sh=e.target.closest('.bs,.ovl .sheet');if(!sh)return;const sc=e.target.closest('.cmd-l,.plx,.mrs,.sbd,.menu,.adm-b,.auth');const r=sh.getBoundingClientRect(),y=e.touches[0].clientY;if(sc&&sc.scrollTop>0&&y-r.top>64)return;if(e.target.closest('input,textarea,select,canvas'))return;sw={sh,y,dy:0}},{passive:true});
  document.addEventListener('touchmove',e=>{if(!sw)return;sw.dy=e.touches[0].clientY-sw.y;if(sw.dy>8){sw.sh.style.transition='none';sw.sh.style.transform=`translateY(${sw.dy}px)`}},{passive:true});
  document.addEventListener('touchend',()=>{if(!sw)return;const {sh,dy}=sw;sw=null;sh.style.transition='transform .3s var(--ease)';if(dy>110){sh.style.transform='translateY(100%)';setTimeout(()=>{const w=sh.closest('.bsw');if(w)Dlg.close(w);else if(TIL.com)TIL.com.closeHub()},180)}else sh.style.transform=''})}
 
@@ -1843,11 +1911,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closePops()});
 const C=()=>TIL.com;
 const ntItems=()=>{const c=C();if(!c||!c.me())return[];const out=[];c.incoming().forEach(id=>out.push({k:'req',id,p:c.S.profiles.get(id)}));c.friendsList().forEach(id=>{const n=c.unread(id);if(n)out.push({k:'msg',id,p:c.S.profiles.get(id),n})});return out};
 const renderNt=()=>{const c=C(),it=ntItems();$('ntMenu').innerHTML=`<div class="mh">${esc(u('nt'))}${it.length?`<small class="num">${it.length}</small>`:''}</div>`+(it.length?it.map(x=>`<button type="button" role="menuitem" data-k="${x.k}" data-id="${esc(x.id)}">${c.avHTML(x.p)}<span class="tx"><b>${esc(c.nm(x.p))}</b><small>${esc(x.k==='req'?u('ntReq'):u('ntMsg',x.n))}</small></span><i class="nw" aria-hidden="true"></i></button>`).join(''):`<p class="mt0">${esc(u('ntNone'))}</p>`)};
-const renderMe=()=>{const c=C(),p=c.me(),s=sessNow();$('meMenu').innerHTML=`<div class="mh"><span>${esc(p?c.nm(p):u('mProfile'))}</span>${s?`<small dir="ltr">${esc(s.email)}</small>`:''}</div>`+(p?[['profile','mem','mProfile'],['friends','sec','mFriends'],['msgs','msg','mMsgs'],['story','story','mStory']]:[['profile','mem','mkProfile']]).concat(A?[['logout','out','logout']]:[]).map(([k,i,l])=>`<button type="button" role="menuitem" data-go="${k}">${ico(i)}<span class="tx"><b>${esc(u(l))}</b></span></button>`).join('')};
+const renderMe=()=>{const c=C(),p=c.me(),s=sessNow();$('meMenu').innerHTML=`<div class="mh"><span>${esc(p?c.nm(p):u('mProfile'))}</span>${s?`<small dir="ltr">${esc(s.email)}</small>`:''}</div>`+(TIL.admin&&TIL.admin.banned()?[]:p?[['profile','mem','mProfile'],['friends','sec','mFriends'],['msgs','msg','mMsgs'],['story','story','mStory']]:[['profile','mem','mkProfile']]).concat(TIL.admin&&TIL.admin.is()?[['admin','sun','mAdmin']]:[]).concat(A?[['logout','out','logout']]:[]).map(([k,i,l])=>`<button type="button" role="menuitem" data-go="${k}">${ico(i)}<span class="tx"><b>${esc(u(l))}</b></span></button>`).join('')};
 $('ntBtn').addEventListener('click',e=>{e.stopPropagation();togglePop($('ntBtn'),$('ntMenu'),renderNt)});
 $('ntMenu').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;closePops();b.dataset.k==='req'?C().openHub('friends'):C().openChat(b.dataset.id)});
 TIL.meMenu=e=>{e.stopPropagation();togglePop($('meBtn'),$('meMenu'),renderMe)};
-$('meMenu').addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b)return;closePops();const k=b.dataset.go;if(k==='logout'){doLogout();return}k==='story'?C().storyComposer():C().openHub(k)});
+$('meMenu').addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b)return;closePops();const k=b.dataset.go;if(k==='logout'){doLogout();return}if(k==='admin'){TIL.admin.open();return}k==='story'?C().storyComposer():C().openHub(k)});
 let prevN=null;
 const syncCom=()=>{const c=C();if(!c)return;if(after&&c.S.loaded){const a=after;after=null;if(a==='profile'&&!c.me())setTimeout(()=>c.openHub('profile'),350)}const on=!!c.me();$('ntBtn').hidden=!on;if(!on){prevN=null;return}const it=ntItems(),req=it.filter(x=>x.k==='req').length,msg=it.reduce((a,x)=>a+(x.n||0),0),n=req+msg;
  const bd=$('ntN');bd.hidden=!n;bd.textContent=n;$('ntBtn').setAttribute('aria-label',u('nt')+(n?` (${n})`:''));
@@ -2042,6 +2110,162 @@ const applyU=()=>{qa('[data-u]').forEach(e=>e.textContent=u(e.dataset.u));$('srB
  shrLabels();drawEv();stats();syncCom();syncInstall();syncAuth();Player.ui();requestAnimationFrame(sync)};
 TIL.listeners.push(applyU);applyU();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sync);
+}
+
+</script>
+<script id="admin-js">
+/* TranceIL: community feed (posts) + site admin (posts, users, polls, content, design, publishing) */
+{
+const $=id=>document.getElementById(id),q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=TIL.toast,D=TIL.data,inClaude=typeof claude!=='undefined'&&!claude.shim;
+const M={
+he:{feed:'פיד הקהילה',fPh:'מה קורה ברחבה?',fImg:'תמונה',fSend:'פרסום',fNeed:'כדי לפרסם פוסט צריך להתחבר וליצור פרופיל.',fEmpty:'עוד אין פוסטים. הפוסט הראשון יכול להיות שלכם.',fSent:'הפוסט נשלח לאישור המנהל.',fPub:'הפוסט פורסם.',pend:'ממתין לאישור',rej:'נדחה',banned:'החשבון שלכם מושהה. אפשר לצפות בלבד.',big:'התמונה גדולה מדי (עד 8MB).',fail:'זה לא עבד. נסו שוב.',del:'מחיקה',again:'ללחוץ שוב לאישור',like:'לייק',
+ adm:'ניהול האתר',tPosts:'פוסטים',tUsers:'משתמשים',tPolls:'סקרים',tContent:'תוכן',tTheme:'עיצוב',tPub:'פרסום',
+ modOn:'פוסטים חדשים דורשים אישור מנהל',pendOnly:'ממתינים',all:'הכול',approve:'אישור',reject:'דחייה',noPosts:'אין פוסטים להצגה.',ok:'מאושר',
+ noUsers:'אין משתמשים רשומים.',sus:'השהיה',unsus:'ביטול השהיה',susd:'מושהה',admin:'מנהל',mkAdmin:'מינוי למנהל',rmAdmin:'הסרת ניהול',delUser:'מחיקת משתמש',you:'אתם',noProfile:'בלי פרופיל',delUserNote:'מחיקת משתמש מוחקת את הפרופיל, החברויות, הסטוריז, הפוסטים והסקרים שלו. תגובות והצבעות נשארות בלי שם.',
+ noPolls:'אין סקרים.',block:'חסימה',unblock:'ביטול חסימה',blocked:'חסום',votes:'הצבעות',
+ kNews:'חדשות',kMag:'מגזין',kEv:'אירועים',add:'הוספה',edit:'עריכה',save:'שמירה',cancel:'ביטול',title:'כותרת',text:'טקסט',kick:'תווית (למשל: מדריך)',place:'מקום',date:'תאריך',hide:'הסתרה',show:'הצגה',builtin:'תוכן מובנה',mine:'תוכן שהוספתם',hidden:'מוסתר',saved:'נשמר.',need:'חסרים שדות חובה.',
+ c1:'צבע ראשון (ורוד)',c2:'צבע אמצעי (קורל)',c3:'צבע שלישי (כתום)',rad:'עיגול פינות',fx:'אפקטים ברקע (חלקיקים ואייקונים צפים)',dmode:'מצב ברירת מחדל',dark:'כהה',light:'בהיר',h1a:'כותרת ראשית, שורה 1',h1b:'כותרת ראשית, שורה 2',lede:'טקסט פתיחה',reset:'איפוס לעיצוב המקורי',heroT:'טקסטים בראש העמוד (עברית)',
+ pubT:'פרסום לכל הגולשים',pubP:'האתר רץ בלי שרת, ולכן תוכן ועיצוב ששמרתם כאן מופיעים רק בדפדפן הזה. כדי שכל הגולשים יראו אותם, מורידים את הקובץ content.json ומעלים אותו למאגר ב-GitHub במקום הקובץ הקיים.',pubC:'כאן השינויים נשמרים בשרת ומופיעים מיד לכל מי שיש לו גישה לעמוד. את הקובץ צריך רק כדי לעדכן גם את האתר ב-GitHub.',dl:'הורדת content.json',copy:'העתקה',copied:'הועתק.',imp:'טעינת קובץ content.json',impOk:'הקובץ נטען ונשמר.',impBad:'הקובץ לא תקין.',pubUsers:'משתמשים, פוסטים וסקרים לא נכללים בקובץ: בלי שרת הם נשמרים בדפדפן של כל גולש.'},
+en:{feed:'Community feed',fPh:'What’s happening on the dancefloor?',fImg:'Image',fSend:'Post',fNeed:'Log in and create a profile to post.',fEmpty:'No posts yet. The first one can be yours.',fSent:'Your post was sent for admin approval.',fPub:'Post published.',pend:'Awaiting approval',rej:'Rejected',banned:'Your account is suspended. You can only view.',big:'Image too large (max 8MB).',fail:'That didn’t work. Try again.',del:'Delete',again:'Click again to confirm',like:'Like',
+ adm:'Site admin',tPosts:'Posts',tUsers:'Users',tPolls:'Polls',tContent:'Content',tTheme:'Design',tPub:'Publish',
+ modOn:'New posts need admin approval',pendOnly:'Pending',all:'All',approve:'Approve',reject:'Reject',noPosts:'No posts to show.',ok:'Approved',
+ noUsers:'No registered users.',sus:'Suspend',unsus:'Unsuspend',susd:'Suspended',admin:'Admin',mkAdmin:'Make admin',rmAdmin:'Remove admin',delUser:'Delete user',you:'You',noProfile:'No profile',delUserNote:'Deleting a user removes their profile, friendships, stories, posts and polls. Comments and votes stay without a name.',
+ noPolls:'No polls.',block:'Block',unblock:'Unblock',blocked:'Blocked',votes:'votes',
+ kNews:'News',kMag:'Magazine',kEv:'Events',add:'Add',edit:'Edit',save:'Save',cancel:'Cancel',title:'Title',text:'Text',kick:'Label (e.g. Guide)',place:'Place',date:'Date',hide:'Hide',show:'Show',builtin:'Built-in content',mine:'Content you added',hidden:'Hidden',saved:'Saved.',need:'Required fields are missing.',
+ c1:'First colour (pink)',c2:'Middle colour (coral)',c3:'Third colour (orange)',rad:'Corner rounding',fx:'Background effects (particles and floating icons)',dmode:'Default mode',dark:'Dark',light:'Light',h1a:'Headline, line 1',h1b:'Headline, line 2',lede:'Intro text',reset:'Reset to the original design',heroT:'Hero texts (Hebrew)',
+ pubT:'Publish to all visitors',pubP:'The site runs without a server, so content and design saved here show only in this browser. To show them to everyone, download content.json and upload it to the GitHub repository in place of the existing file.',pubC:'Here changes are saved on the server and show at once to everyone with access to this page. The file is only needed to update the GitHub site too.',dl:'Download content.json',copy:'Copy',copied:'Copied.',imp:'Load a content.json file',impOk:'File loaded and saved.',impBad:'That file isn’t valid.',pubUsers:'Users, posts and polls are not in the file: without a server they live in each visitor’s browser.'}};
+const m=(k,...a)=>{const v=(M[TIL.lang()]||M.he)[k]??M.he[k];return typeof v==='function'?v(...a):v};
+const ago=at=>{const s=(Date.now()-at)/1000;return s<60?TIL.t('now'):s<3600?TIL.t('m')(s/60|0):s<86400?TIL.t('h')(s/3600|0):TIL.t('d')(s/86400|0)};
+const X={db:null,uid:null,admin:false,banned:false,assets:null,cfg:{modPosts:true},content:{news:[],mag:[],tours:[],hide:[]},theme:{},posts:[],appr:new Map(),plk:new Map(),bans:new Set(),ready:false};
+TIL.blk=new Set();
+const C=()=>TIL.com,prof=id=>C()?C().S.profiles.get(id):null,name=id=>{const p=prof(id);return p?C().nm(p):TIL.t('member')};
+const arm=(b,fn)=>{if(b.dataset.armed){fn();return}b.dataset.armed=1;const t=b.textContent;b.textContent=m('again');setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t}},4000)};
+
+/* ---------- content + theme ---------- */
+const base={news:[...D.news],mag:[...D.mag],tours:[...D.tours]};
+const BG=['linear-gradient(135deg,#F53283,#191A26 60%,#09090F)','linear-gradient(200deg,#FFB347,#FF8533 40%,#10111C)','radial-gradient(80% 110% at 70% 110%,#FF8533,#3A1D4A 50%,#09090F)','linear-gradient(120deg,#2B3A8C,#F53283 55%,#FF8533)'];
+const MH=['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'],ME=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MHF=['בינואר','בפברואר','במרץ','באפריל','במאי','ביוני','ביולי','באוגוסט','בספטמבר','באוקטובר','בנובמבר','בדצמבר'];
+const two=t=>({he:t,en:t}),dparts=s=>{const[y,mo,d]=String(s||'').split('-').map(Number);return y&&mo&&d?{y,mo:mo-1,d}:null};
+const toItem={news:x=>{const p=dparts(x.date);return{d:p?{he:`${p.d} ${MHF[p.mo]} ${p.y}`,en:`${ME[p.mo]} ${p.d}, ${p.y}`}:two(''),t:two(x.t),p:two(x.p||'')}},
+ mag:(x,i)=>({bg:BG[i%BG.length],k:two(x.k||''),t:two(x.t)}),
+ tours:x=>{const p=dparts(x.date);return{m:p?{he:MH[p.mo],en:ME[p.mo]}:two(''),dd:p?String(p.d):'',y:p?String(p.y):'',t:two(x.t),l:two(x.l||'')}}};
+const applyContent=()=>{const c=X.content||{},hid=new Set(c.hide||[]);for(const k of ['news','mag','tours']){const own=(c[k]||[]).map((x,i)=>toItem[k](x,i)),rest=base[k].filter(x=>!hid.has(k+':'+x.t.he));D[k].length=0;D[k].push(...own,...rest)}TIL.redraw()};
+const lum=h=>{const n=parseInt(String(h).slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)};
+const applyTheme=(th=X.theme||{})=>{const r=document.documentElement.style,set=(k,v)=>v?r.setProperty(k,v):r.removeProperty(k);
+ set('--pink',th.c1);set('--cor',th.c2);set('--org',th.c3);
+ if(th.c1||th.c2||th.c3){const a=th.c1||'#F53283',b=th.c2||'#FF505D',c=th.c3||'#FF8533';set('--brand',`linear-gradient(135deg,${a} 0%,${b} 50%,${c} 100%)`);set('--on',lum(b)>.3?'#16070E':'#FFFFFF')}else{set('--brand','');set('--on','')}
+ set('--r',th.radius?th.radius+'px':'');document.body.classList.toggle('no-fx',th.fx===false);
+ if(TIL.lang()==='he')for(const k of ['h1a','h1b','lede']){const e=q(`[data-t="${k}"]`);if(e&&th[k])e.textContent=th[k]}
+ if(th.mode){let saved=null;try{saved=localStorage.getItem('til-mode')}catch{}if(!saved&&document.documentElement.dataset.mode!==th.mode)$('modeBtn').click()}};
+TIL.listeners.push(()=>{applyTheme();renderFeed()});
+
+/* ---------- feed ---------- */
+const sec=$('community'),feed=document.createElement('div');feed.id='feed';
+feed.innerHTML='<h3 class="fd-t"></h3><form class="card fd-f" id="fdForm" hidden><textarea class="in" name="t" maxlength="1200" rows="2" required></textarea><div class="fd-r"><label class="fd-i"><input type="file" name="img" accept="image/png,image/jpeg,image/webp,image/gif"><span></span></label><button class="btn sm" type="submit"></button></div></form><p class="note" id="fdNote" hidden></p><div id="fdList"></div>';
+sec.insertBefore(feed,q('.mtools',sec));
+const HEART='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/></svg>';
+const state=p=>{const a=X.appr.get(p.id);return a?(a.ok?'ok':'rej'):(X.cfg.modPosts?'pend':'ok')};
+const canPost=()=>!!(X.db&&X.uid&&!X.banned&&prof(X.uid));
+function renderFeed(){const f=$('fdForm');q('.fd-t',feed).textContent=m('feed');f.hidden=!canPost();f.t.placeholder=m('fPh');q('.fd-i span',f).textContent=fdFile?fdFile.name:m('fImg');q('button',f).textContent=m('fSend');
+ const n=$('fdNote');n.hidden=canPost()||!X.ready;n.textContent=X.banned?m('banned'):m('fNeed');
+ const vis=X.posts.filter(p=>{const s=state(p);return s==='ok'||X.admin||p.by===X.uid});
+ $('fdList').innerHTML=vis.length?vis.map(p=>{const s=state(p),lk=X.plk.get(p.id)||new Set(),mine=lk.has(X.uid),pr=prof(p.by);
+  return`<article class="card fd-p${s!=='ok'?' dim':''}" data-id="${esc(p.id)}"><header><button type="button" class="fd-u" data-u="${esc(p.by)}">${C()?C().avHTML(pr):''}<span><b>${esc(name(p.by))}</b><small>${esc(ago(p.at))}</small></span></button>${s!=='ok'?`<span class="chip ${s}">${esc(m(s==='pend'?'pend':'rej'))}</span>`:''}</header>
+  <p class="fd-x">${esc(p.t)}</p>${p.img?`<img class="fd-img" src="${esc(TIL.blob(p.img))}" alt="" loading="lazy">`:''}
+  <footer><button type="button" class="lk" data-a="like" aria-pressed="${mine}" aria-label="${esc(m('like'))}" ${canPost()?'':'disabled'}>${HEART}<span class="num">${lk.size}</span></button><span style="flex:1"></span>${X.admin&&s==='pend'?`<button type="button" class="sbtn pri" data-a="ok">${esc(m('approve'))}</button><button type="button" class="sbtn" data-a="rej">${esc(m('reject'))}</button>`:''}${X.admin||p.by===X.uid?`<button type="button" class="del" data-a="del">${esc(m('del'))}</button>`:''}</footer></article>`}).join(''):(X.ready?`<p class="note fd-e">${esc(m('fEmpty'))}</p>`:'')}
+let fdFile=null;
+$('fdForm').addEventListener('change',e=>{if(e.target.name!=='img')return;const f=e.target.files[0];if(f&&f.size>8*1024*1024){toast(m('big'));e.target.value='';fdFile=null}else fdFile=f||null;q('.fd-i span',$('fdForm')).textContent=fdFile?fdFile.name:m('fImg')});
+$('fdForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,t=f.t.value.trim();if(!t||!canPost())return;const b=q('button',f);b.disabled=true;
+ try{let img='';if(fdFile&&X.assets)img=(await X.assets.upload(fdFile)).id;const r=await X.db.collection('posts').add({t,img,by:X.uid,at:Date.now()});if(X.admin)await X.db.doc('appr/'+r.id).set({ok:true,by:X.uid,at:Date.now()});
+  f.reset();fdFile=null;toast(X.cfg.modPosts&&!X.admin?m('fSent'):m('fPub'))}catch{toast(m('fail'))}b.disabled=false;renderFeed()});
+const setAppr=(id,ok)=>X.db.doc('appr/'+id).set({ok,by:X.uid,at:Date.now()});
+const delPost=async id=>{await X.db.doc('posts/'+id).delete();try{await X.db.doc('appr/'+id).delete()}catch{}};
+$('fdList').addEventListener('click',async e=>{const u=e.target.closest('.fd-u');if(u&&C()&&prof(u.dataset.u)){C().openProfile(u.dataset.u);return}const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('.fd-p').dataset.id,a=b.dataset.a;
+ try{if(a==='like'){const ref=X.db.doc(`plk/${id}__${X.uid}`);(X.plk.get(id)||new Set()).has(X.uid)?await ref.delete():await ref.set({p:id,by:X.uid})}
+  else if(a==='ok')await setAppr(id,true);else if(a==='rej')await setAppr(id,false);else if(a==='del')arm(b,()=>delPost(id).catch(()=>toast(m('fail'))))}catch{toast(m('fail'))}});
+
+/* ---------- admin panel ---------- */
+let dlg=null,tab='posts',pf='pend',ck='news',editing=null,accts=[];
+const saveContent=()=>X.db.doc('site/content').set(X.content),saveTheme=th=>X.db.doc('site/theme').set(th);
+const fileJSON=()=>JSON.stringify({v:1,content:X.content,theme:X.theme,cfg:X.cfg},null,1);
+const chip=(k,t)=>`<span class="chip ${k}">${esc(t)}</span>`;
+const views={
+ posts(){const list=X.posts.filter(p=>pf==='all'||state(p)==='pend');
+  return`<label class="adm-sw"><input type="checkbox" data-a="mod" ${X.cfg.modPosts?'checked':''}><span>${esc(m('modOn'))}</span></label><div class="seg" role="group"><button type="button" data-pf="pend" aria-pressed="${pf==='pend'}">${esc(m('pendOnly'))} (${X.posts.filter(p=>state(p)==='pend').length})</button><button type="button" data-pf="all" aria-pressed="${pf==='all'}">${esc(m('all'))} (${X.posts.length})</button></div>`+
+  (list.length?list.map(p=>{const s=state(p);return`<div class="arow" data-id="${esc(p.id)}"><div class="at"><b>${esc(name(p.by))} <small>${esc(ago(p.at))}</small></b><p>${esc(p.t)}</p>${p.img?`<img src="${esc(TIL.blob(p.img))}" alt="" loading="lazy">`:''}</div><div class="aa">${chip(s,m(s==='ok'?'ok':s==='pend'?'pend':'rej'))}${s!=='ok'?`<button type="button" class="sbtn pri" data-a="p-ok">${esc(m('approve'))}</button>`:''}${s!=='rej'?`<button type="button" class="sbtn" data-a="p-rej">${esc(m('reject'))}</button>`:''}<button type="button" class="sbtn dng" data-a="p-del">${esc(m('del'))}</button></div></div>`}).join(''):`<p class="note">${esc(m('noPosts'))}</p>`)},
+ users(){const ids=new Set([...(C()?C().S.profiles.keys():[]),...accts.map(a=>a.uid)]);if(!ids.size)return`<p class="note">${esc(m('noUsers'))}</p>`;
+  return`<p class="note">${esc(m('delUserNote'))}</p>`+[...ids].map(id=>{const p=prof(id),a=accts.find(x=>x.uid===id),sus=X.bans.has(id),me=id===X.uid,adm=a&&a.role==='admin';
+   return`<div class="arow" data-id="${esc(id)}"><div class="at"><b>${esc(p?C().nm(p):m('noProfile'))} ${me?chip('ok',m('you')):''}${adm?chip('ok',m('admin')):''}${sus?chip('rej',m('susd')):''}${p&&p.demo?chip('pend','דמו'):''}</b>${a?`<p dir="ltr" class="em">${esc(a.email)}</p>`:''}</div><div class="aa">${me?'':`<button type="button" class="sbtn" data-a="${sus?'u-unsus':'u-sus'}">${esc(m(sus?'unsus':'sus'))}</button>${a?`<button type="button" class="sbtn" data-a="${adm?'u-rmadm':'u-mkadm'}">${esc(m(adm?'rmAdmin':'mkAdmin'))}</button>`:''}<button type="button" class="sbtn dng" data-a="u-del">${esc(m('delUser'))}</button>`}</div></div>`}).join('')},
+ polls(){const ps=TIL.polls?TIL.polls.st.polls:[];if(!ps.length)return`<p class="note">${esc(m('noPolls'))}</p>`;
+  return ps.map(p=>{const bl=TIL.blk.has(p.id),v=(TIL.polls.st.votes.get(p.id)||new Map()).size;return`<div class="arow" data-id="${esc(p.id)}"><div class="at"><b>${esc(p.q)}</b><p>${esc(name(p.by))} · ${v} ${esc(m('votes'))} ${bl?chip('rej',m('blocked')):''}</p></div><div class="aa"><button type="button" class="sbtn" data-a="${bl?'q-unblk':'q-blk'}">${esc(m(bl?'unblock':'block'))}</button><button type="button" class="sbtn dng" data-a="q-del">${esc(m('del'))}</button></div></div>`}).join('')},
+ content(){const c=X.content,own=c[ck]||[],hid=new Set(c.hide||[]),ed=editing,isEv=ck==='tours',isMag=ck==='mag';
+  const form=ed?`<form class="card adm-f" id="cForm"><label class="fld"><span>${esc(m('title'))}</span><input class="in" name="t" required maxlength="160" value="${esc(ed.t||'')}"></label>${isEv?`<label class="fld"><span>${esc(m('place'))}</span><input class="in" name="l" maxlength="120" value="${esc(ed.l||'')}"></label>`:isMag?`<label class="fld"><span>${esc(m('kick'))}</span><input class="in" name="k" maxlength="40" value="${esc(ed.k||'')}"></label>`:`<label class="fld"><span>${esc(m('text'))}</span><textarea class="in" name="p" rows="4" maxlength="1500">${esc(ed.p||'')}</textarea></label>`}${isMag?'':`<label class="fld"><span>${esc(m('date'))}</span><input class="in num" type="date" name="date" value="${esc(ed.date||'')}" ${isEv?'required':''}></label>`}<div class="aa"><button class="btn sm" type="submit">${esc(m('save'))}</button><button class="sbtn" type="button" data-a="c-cancel">${esc(m('cancel'))}</button></div></form>`:`<button type="button" class="btn sm" data-a="c-new">+ ${esc(m('add'))}</button>`;
+  return`<div class="seg" role="group">${[['news','kNews'],['mag','kMag'],['tours','kEv']].map(([k,l])=>`<button type="button" data-ck="${k}" aria-pressed="${ck===k}">${esc(m(l))}</button>`).join('')}</div>${form}<h4>${esc(m('mine'))}</h4>`+
+  (own.length?own.map(x=>`<div class="arow" data-id="${esc(x.id)}"><div class="at"><b>${esc(x.t)}</b><p>${esc(x.date||x.k||'')}</p></div><div class="aa"><button type="button" class="sbtn" data-a="c-edit">${esc(m('edit'))}</button><button type="button" class="sbtn dng" data-a="c-del">${esc(m('del'))}</button></div></div>`).join(''):'<p class="note">—</p>')+
+  `<h4>${esc(m('builtin'))}</h4>`+base[ck].map(x=>{const key=ck+':'+x.t.he,h=hid.has(key);return`<div class="arow" data-key="${esc(key)}"><div class="at"><b>${esc(x.t.he)}</b>${h?`<p>${chip('rej',m('hidden'))}</p>`:''}</div><div class="aa"><button type="button" class="sbtn" data-a="c-hide">${esc(m(h?'show':'hide'))}</button></div></div>`}).join('')},
+ theme(){const th=X.theme||{};return`<form class="adm-f" id="tForm"><div class="adm-g">${[['c1','#F53283'],['c2','#FF505D'],['c3','#FF8533']].map(([k,d])=>`<label class="fld"><span>${esc(m(k))}</span><input type="color" name="${k}" value="${esc(th[k]||d)}"></label>`).join('')}</div>
+  <div class="adm-g"><label class="fld"><span>${esc(m('rad'))}</span><select class="in" name="radius">${[16,20,24,32].map(v=>`<option value="${v}" ${(+th.radius||24)===v?'selected':''}>${v}px</option>`).join('')}</select></label><label class="fld"><span>${esc(m('dmode'))}</span><select class="in" name="mode"><option value="dark" ${th.mode!=='light'?'selected':''}>${esc(m('dark'))}</option><option value="light" ${th.mode==='light'?'selected':''}>${esc(m('light'))}</option></select></label></div>
+  <label class="adm-sw"><input type="checkbox" name="fx" ${th.fx===false?'':'checked'}><span>${esc(m('fx'))}</span></label><h4>${esc(m('heroT'))}</h4>${['h1a','h1b','lede'].map(k=>`<label class="fld"><span>${esc(m(k))}</span><input class="in" name="${k}" maxlength="${k==='lede'?240:60}" value="${esc(th[k]||'')}"></label>`).join('')}
+  <div class="aa"><button class="btn sm" type="submit">${esc(m('save'))}</button><button class="sbtn" type="button" data-a="t-reset">${esc(m('reset'))}</button></div></form>`},
+ pub(){return`<h4>${esc(m('pubT'))}</h4><p class="note">${esc(m(inClaude?'pubC':'pubP'))}</p><p class="note">${esc(m('pubUsers'))}</p><textarea class="in adm-j" readonly dir="ltr" rows="9">${esc(fileJSON())}</textarea><div class="aa">${inClaude?'':`<button type="button" class="btn sm" data-a="f-dl">${esc(m('dl'))}</button>`}<button type="button" class="sbtn" data-a="f-copy">${esc(m('copy'))}</button><label class="sbtn adm-up">${esc(m('imp'))}<input type="file" accept="application/json,.json" data-a="f-imp"></label></div>`}};
+const draw=()=>{if(!dlg)return;const body=q('.adm-b',dlg),keep=body.scrollTop,form=q('#cForm,#tForm',body);if(form&&form.contains(document.activeElement)&&tab!=='posts')return;
+ q('.adm-t',dlg).innerHTML=[['posts','tPosts'],['users','tUsers'],['polls','tPolls'],['content','tContent'],['theme','tTheme'],['pub','tPub']].map(([k,l])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${tab===k}">${esc(m(l))}</button>`).join('');
+ body.innerHTML=views[tab]();body.scrollTop=keep};
+const themeFrom=f=>{const th={c1:f.c1.value,c2:f.c2.value,c3:f.c3.value,radius:+f.radius.value,mode:f.mode.value,fx:f.fx.checked};for(const k of ['h1a','h1b','lede'])if(f[k].value.trim())th[k]=f[k].value.trim();if(th.c1.toUpperCase()==='#F53283'&&th.c2.toUpperCase()==='#FF505D'&&th.c3.toUpperCase()==='#FF8533'){delete th.c1;delete th.c2;delete th.c3}return th};
+const delUser=async id=>{const db=X.db;for(const p of ['profiles/','edges/','st/','bans/'])try{await db.doc(p+id).delete()}catch{}
+ for(const p of X.posts.filter(x=>x.by===id))await delPost(p.id).catch(()=>{});if(TIL.polls)for(const p of TIL.polls.st.polls.filter(x=>x.by===id))await db.doc('polls/'+p.id).delete().catch(()=>{});
+ if(claude.local){try{await claude.auth.admin.remove(id)}catch{}accts=await claude.auth.admin.list().catch(()=>[])}};
+const open=async()=>{if(!X.admin||dlg)return;if(claude.local)accts=await claude.auth.admin.list().catch(()=>[]);
+ dlg=TIL.Dlg.open(`<div class="adm"><div class="adm-h"><h2>${esc(m('adm'))}</h2><button type="button" class="ib" data-a="close" aria-label="×"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="tabs adm-t" role="tablist"></div><div class="adm-b"></div></div>`,{tall:true,label:m('adm'),onClose:()=>{dlg=null;editing=null;applyTheme()}});
+ q('.bs',dlg).classList.add('wide');
+ dlg.addEventListener('click',async e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;editing=null;applyTheme();draw();return}
+  const p=e.target.closest('[data-pf]');if(p){pf=p.dataset.pf;draw();return}const c=e.target.closest('[data-ck]');if(c){ck=c.dataset.ck;editing=null;draw();return}
+  const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,row=b.closest('.arow'),id=row&&row.dataset.id,db=X.db;
+  try{if(a==='close')TIL.Dlg.close(dlg);
+   else if(a==='p-ok')await setAppr(id,true);else if(a==='p-rej')await setAppr(id,false);else if(a==='p-del')arm(b,()=>delPost(id));
+   else if(a==='u-sus')await db.doc('bans/'+id).set({sus:true,by:X.uid,at:Date.now()});else if(a==='u-unsus')await db.doc('bans/'+id).delete();
+   else if(a==='u-mkadm'||a==='u-rmadm'){await claude.auth.admin.setRole(id,a==='u-mkadm'?'admin':'user');accts=await claude.auth.admin.list();draw()}
+   else if(a==='u-del')arm(b,async()=>{await delUser(id);draw()});
+   else if(a==='q-blk')await db.doc('blk/'+id).set({b:true,by:X.uid,at:Date.now()});else if(a==='q-unblk')await db.doc('blk/'+id).delete();else if(a==='q-del')arm(b,async()=>{await db.doc('polls/'+id).delete();try{await db.doc('blk/'+id).delete()}catch{}draw()});
+   else if(a==='c-new'){editing={};draw()}else if(a==='c-cancel'){editing=null;draw()}else if(a==='c-edit'){editing={...(X.content[ck]||[]).find(x=>x.id===id)};draw()}
+   else if(a==='c-del')arm(b,async()=>{X.content[ck]=(X.content[ck]||[]).filter(x=>x.id!==id);await saveContent()});
+   else if(a==='c-hide'){const k=row.dataset.key,h=new Set(X.content.hide||[]);h.has(k)?h.delete(k):h.add(k);X.content.hide=[...h];await saveContent()}
+   else if(a==='t-reset')arm(b,async()=>{await X.db.doc('site/theme').delete();toast(m('saved'))});
+   else if(a==='f-copy'){await navigator.clipboard.writeText(fileJSON());toast(m('copied'))}
+   else if(a==='f-dl'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([fileJSON()],{type:'application/json'}));l.download='content.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),4000)}}catch{toast(m('fail'))}});
+ dlg.addEventListener('change',async e=>{const t=e.target;try{if(t.dataset.a==='mod')await X.db.doc('site/cfg').set({...X.cfg,modPosts:t.checked});
+  else if(t.dataset.a==='f-imp'){const f=t.files[0];if(!f)return;let j;try{j=JSON.parse(await f.text())}catch{toast(m('impBad'));return}if(!j||typeof j!=='object'||(!j.content&&!j.theme)){toast(m('impBad'));return}if(j.content)await X.db.doc('site/content').set(j.content);if(j.theme)await saveTheme(j.theme);toast(m('impOk'))}}catch{toast(m('fail'))}});
+ dlg.addEventListener('input',e=>{const f=e.target.closest('#tForm');if(f)applyTheme(themeFrom(f))});
+ dlg.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;try{
+  if(f.id==='tForm'){await saveTheme(themeFrom(f));toast(m('saved'))}
+  else if(f.id==='cForm'){const it={id:editing.id||'c'+Date.now().toString(36),t:f.t.value.trim()};for(const k of ['p','k','l','date'])if(f[k])it[k]=f[k].value.trim();if(!it.t||(ck==='tours'&&!it.date)){toast(m('need'));return}if(ck==='news'&&!it.date)it.date=new Date().toISOString().slice(0,10);
+   const arr=(X.content[ck]||[]).filter(x=>x.id!==it.id);X.content[ck]=editing.id?(X.content[ck]||[]).map(x=>x.id===it.id?it:x):[it,...arr];editing=null;document.activeElement&&document.activeElement.blur();await saveContent();toast(m('saved'));draw()}}catch{toast(m('fail'))}});
+ draw()};
+TIL.admin={is:()=>X.admin,banned:()=>X.banned,open};
+const rerender=()=>{renderFeed();draw()};
+TIL.on('com',()=>{renderFeed()});TIL.on('polls',()=>{qa('#pollList .pc').forEach(c=>c.classList.toggle('blkd',TIL.blk.has(c.dataset.id)));if(dlg&&tab==='polls')draw()});
+
+/* ---------- boot ---------- */
+(async()=>{let file={};try{const r=await fetch('content.json',{cache:'no-cache'});if(r.ok)file=await r.json()}catch{}
+ const fromFile=()=>{X.content={news:[],mag:[],tours:[],hide:[],...(file.content||{})};X.theme=file.theme||{};if(file.cfg)X.cfg={modPosts:true,...file.cfg}};fromFile();
+ if(file.content||file.theme){applyContent();applyTheme()}
+ let db=null,user=null;try{[db,user]=await Promise.all([claude.use('db'),claude.use('user')])}catch{}
+ X.db=db;if(!db){X.ready=true;renderFeed();return}
+ if(user){X.uid=await user.id();X.admin=!!X.uid&&!!(await user.isOwner());X.banned=await TIL.banned(db,X.uid);const w=await user.can('data.write');if(X.uid&&w!==false&&!X.banned)X.assets=await claude.use('assets')}
+ if(X.banned)setTimeout(()=>toast(m('banned')),900);
+ const quiet=()=>{};let seen={c:false,t:false};
+ db.doc('site/content').onSnapshot(s=>{if(s.exists)X.content={news:[],mag:[],tours:[],hide:[],...s.data()};else if(seen.c)fromFileKeep('content');seen.c=true;applyContent();draw()},quiet);
+ db.doc('site/theme').onSnapshot(s=>{if(s.exists)X.theme=s.data();else X.theme=file.theme||{};seen.t=true;TIL.redraw();if(!(dlg&&tab==='theme'))draw()},quiet);
+ const fromFileKeep=k=>{if(k==='content')X.content={news:[],mag:[],tours:[],hide:[],...(file.content||{})}};
+ db.doc('site/cfg').onSnapshot(s=>{X.cfg={modPosts:true,...(file.cfg||{}),...(s.exists?s.data():{})};rerender()},quiet);
+ db.collection('posts').orderBy('at','desc').limit(300).onSnapshot(s=>{X.posts=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.t&&p.by);X.ready=true;rerender()},()=>{X.ready=true;renderFeed()});
+ db.collection('appr').onSnapshot(s=>{X.appr=new Map(s.docs.map(d=>[d.id,d.data()]));rerender()},quiet);
+ db.collection('plk').onSnapshot(s=>{const mp=new Map();s.docs.forEach(d=>{const v=d.data();if(!mp.has(v.p))mp.set(v.p,new Set());mp.get(v.p).add(v.by)});X.plk=mp;renderFeed()},quiet);
+ db.collection('bans').onSnapshot(s=>{X.bans=new Set(s.docs.filter(d=>d.data().sus).map(d=>d.id));if(dlg&&tab==='users')draw()},quiet);
+ db.collection('blk').onSnapshot(s=>{TIL.blk=new Set(s.docs.map(d=>d.id));TIL.polls&&TIL.polls.st.loaded&&TIL.polls.render();if(dlg&&tab==='polls')draw()},quiet);
+ if(location.hash==='#admin'&&X.admin)open()})();
 }
 
 </script>
