@@ -896,7 +896,7 @@ $('modeBtn').addEventListener('click',()=>{const r=document.documentElement;cons
  try{const q=$('modeBtn').getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
   document.startViewTransition(flip).ready.then(()=>r.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:650,easing:'cubic-bezier(.2,.8,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{})}catch{flip()}});
 
-$('evForm').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.target);toast(T[LANG].tEv(d.get('n')));e.target.reset()});
+
 $('clubForm').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.target);toast(T[LANG].tClub(d.get('n')));e.target.reset()});
 
 const hdr=$('hdr'),prog=$('prog'),topb=$('toTop'),mbg=document.querySelector('.mbg'),mlogo=document.querySelector('.mlogo');
@@ -1738,8 +1738,8 @@ body.has-pl{--pl:88px}
 .auth{display:grid;gap:16px;padding:8px 24px 24px;overflow:auto}
 .auth .seg{justify-self:start}
 .auth .hint{display:block;margin-top:6px;color:var(--mute);font-size:13px}
-.auth .err{margin:0;padding:12px 16px;border-radius:16px;background:rgba(255,80,93,.12);border:1px solid rgba(255,80,93,.35);color:#FF8A93;font-weight:600;font-size:14.5px}
-[data-mode=light] .auth .err{color:#B3122D}
+.auth .err,#evForm .err{margin:0;padding:12px 16px;border-radius:16px;background:rgba(255,80,93,.12);border:1px solid rgba(255,80,93,.35);color:#FF8A93;font-weight:600;font-size:14.5px}
+[data-mode=light] .auth .err,[data-mode=light] #evForm .err{color:#B3122D}
 .auth .btn{min-height:52px}
 .lnote{font-size:13.5px;line-height:1.5;margin:0}
 .join .lnote{margin-top:8px}
@@ -1852,7 +1852,7 @@ he:{skip:'דילוג לתוכן',search:'חיפוש',srPh:'חיפוש באתר�
  share:'שיתוף',copied:'הקישור הועתק',cal:'הוספה ליומן',next:'האירוע הקרוב',d:'ימים',h:'שעות',m:'דקות',s:'שניות',today:'היום!',
  plRegion:'נגן מוזיקה',play:'נגן',pause:'השהה',prev:'הטראק הקודם',next2:'הטראק הבא',vol:'עוצמת קול',mute:'השתקה',fav:'שמירה למועדפים',unfav:'הסרה מהמועדפים',favd:'נשמר למועדפים',unfavd:'הוסר מהמועדפים',
  queue:'רשימת השמעה',expand:'נגן מורחב ורשימת השמעה',closeP:'סגירת הנגן',loading:'טוען את הסטים…',plFail:'הנגן לא נטען כאן. לחיצה נוספת תפתח את SoundCloud.',plErr:'הטראק לא נטען. מנסים את הבא.',onSC:'האזנה ב-SoundCloud',
- authCta:'הרשמה / התחברות',login:'התחברות',register:'הרשמה',email:'אימייל',emailOrUser:'אימייל או שם משתמש',pw:'סיסמה',pw2:'אימות סיסמה',pwHint:'לפחות 8 תווים',doLogin:'התחברות',doReg:'יצירת חשבון',eEmail:'כתובת האימייל לא תקינה.',ePw:'הסיסמה צריכה לפחות 8 תווים.',ePw2:'הסיסמאות לא זהות.',eExists:'כבר יש חשבון עם האימייל הזה. אפשר להתחבר.',eBad:'פרטי ההתחברות שגויים.',eFail:'לא הצלחנו לשמור. בדקו שהדפדפן מאפשר אחסון מקומי.',apT:'בקשת הרשמה',loading2:'טוען…',apOk:'אישור ההרשמה',apRej:'דחייה',apIsOk:'ההרשמה אושרה.',apIsRej:'ההרשמה נדחתה.',apIsPend:'ממתין להחלטה שלך.',apBad:'הקישור לא תקין או שפג תוקפו.',apFail:'לא הצלחנו להגיע לשירות האישור. נסו שוב.',regPending:'ההרשמה התקבלה. החשבון יופעל אחרי אישור המנהל, ועד אז אפשר לצפות בלבד.',regRej:'בקשת ההרשמה נדחתה.',regOk:'החשבון אושר! אפשר להתחיל.',apprNote:'כתובת האימייל ומספר הטלפון יישלחו למנהל האתר לצורך אישור ההרשמה.',phone:'טלפון נייד',phoneHint:'נייד ישראלי אמיתי, או מספר בינלאומי שמתחיל ב-+',ePhone:'מספר הטלפון לא תקין. הקלידו את מספר הנייד האמיתי שלכם (05X ועוד 7 ספרות), או מספר בינלאומי שמתחיל ב-+.',ePhoneUsed:'מספר הטלפון הזה כבר רשום.',logout:'התנתקות',welcome:'נרשמתם! עכשיו יוצרים פרופיל.',hello:'התחברתם.',bye:'התנתקתם.',mkProfile:'יצירת פרופיל',mAdmin:'ניהול האתר',
+ authCta:'הרשמה / התחברות',login:'התחברות',register:'הרשמה',email:'אימייל',emailOrUser:'אימייל או שם משתמש',pw:'סיסמה',pw2:'אימות סיסמה',pwHint:'לפחות 8 תווים',doLogin:'התחברות',doReg:'יצירת חשבון',eEmail:'כתובת האימייל לא תקינה.',ePw:'הסיסמה צריכה לפחות 8 תווים.',ePw2:'הסיסמאות לא זהות.',eExists:'כבר יש חשבון עם האימייל הזה. אפשר להתחבר.',eBad:'פרטי ההתחברות שגויים.',eFail:'לא הצלחנו לשמור. בדקו שהדפדפן מאפשר אחסון מקומי.',evSent:n=>`"${n}" נשלח לאישור. אחרי האישור הוא יופיע בלוח.`,evDup:'האירוע הזה כבר נשלח.',evEName:'כתבו את שם האירוע (לפחות 3 תווים).',evEDate:'בחרו תאריך לאירוע.',evEPast:'התאריך צריך להיות מהיום ועד שנתיים קדימה.',evEPlace:'כתבו איפה האירוע מתקיים.',evBusy:'הגיעו היום הרבה אירועים. נסו שוב מחר.',evFail:'האירוע לא נשלח. בדקו את החיבור ונסו שוב.',evPub:'שליחת אירועים פועלת באתר הציבורי:',evT:'אירוע לאישור',evOk:'אישור והעלאה ללוח',evIsOk:'האירוע אושר ומופיע בלוח.',evIsRej:'האירוע נדחה ולא מופיע בלוח.',evBy:'נשלח על ידי',apT:'בקשת הרשמה',loading2:'טוען…',apOk:'אישור ההרשמה',apRej:'דחייה',apIsOk:'ההרשמה אושרה.',apIsRej:'ההרשמה נדחתה.',apIsPend:'ממתין להחלטה שלך.',apBad:'הקישור לא תקין או שפג תוקפו.',apFail:'לא הצלחנו להגיע לשירות האישור. נסו שוב.',regPending:'ההרשמה התקבלה. החשבון יופעל אחרי אישור המנהל, ועד אז אפשר לצפות בלבד.',regRej:'בקשת ההרשמה נדחתה.',regOk:'החשבון אושר! אפשר להתחיל.',apprNote:'כתובת האימייל ומספר הטלפון יישלחו למנהל האתר לצורך אישור ההרשמה.',phone:'טלפון נייד',phoneHint:'נייד ישראלי אמיתי, או מספר בינלאומי שמתחיל ב-+',ePhone:'מספר הטלפון לא תקין. הקלידו את מספר הנייד האמיתי שלכם (05X ועוד 7 ספרות), או מספר בינלאומי שמתחיל ב-+.',ePhoneUsed:'מספר הטלפון הזה כבר רשום.',logout:'התנתקות',welcome:'נרשמתם! עכשיו יוצרים פרופיל.',hello:'התחברתם.',bye:'התנתקתם.',mkProfile:'יצירת פרופיל',mAdmin:'ניהול האתר',
  all:'כל הטראקים',favs:'מועדפים',noFav:'עוד לא שמרתם טראקים. לחצו על הלב כדי לשמור.',seek:'מיקום בטראק',track:n=>`טראק ${n}`},
 en:{skip:'Skip to content',search:'Search',srPh:'Search the site…',srNone:x=>`No results for "${x}"`,srQuick:'Quick jump',srNav:'↑↓ to navigate',srGo:'Enter to open',srEsc:'Esc to close',
  tSec:'Section',tNews:'News',tMag:'Magazine',tHist:'History',tEv:'Event',tFaq:'FAQ',tPoll:'Poll',tMem:'Community member',demo:'demo',
@@ -1864,7 +1864,7 @@ en:{skip:'Skip to content',search:'Search',srPh:'Search the site…',srNone:x=>`
  share:'Share',copied:'Link copied',cal:'Add to calendar',next:'Next event',d:'days',h:'hours',m:'min',s:'sec',today:'Today!',
  plRegion:'Music player',play:'Play',pause:'Pause',prev:'Previous track',next2:'Next track',vol:'Volume',mute:'Mute',fav:'Save to favourites',unfav:'Remove from favourites',favd:'Saved to favourites',unfavd:'Removed from favourites',
  queue:'Playlist',expand:'Expanded player and playlist',closeP:'Close player',loading:'Loading the sets…',plFail:'The player couldn’t load here. Click again to open SoundCloud.',plErr:'That track didn’t load. Trying the next one.',onSC:'Listen on SoundCloud',
- authCta:'Sign up / Log in',login:'Log in',register:'Sign up',email:'Email',emailOrUser:'Email or username',pw:'Password',pw2:'Confirm password',pwHint:'At least 8 characters',doLogin:'Log in',doReg:'Create account',eEmail:'That email address isn’t valid.',ePw:'The password needs at least 8 characters.',ePw2:'The passwords don’t match.',eExists:'An account with this email already exists. You can log in.',eBad:'Wrong login details.',eFail:'Couldn’t save. Check that the browser allows local storage.',apT:'Sign-up request',loading2:'Loading…',apOk:'Approve sign-up',apRej:'Decline',apIsOk:'Sign-up approved.',apIsRej:'Sign-up declined.',apIsPend:'Waiting for your decision.',apBad:'This link is invalid or expired.',apFail:'Couldn’t reach the approval service. Try again.',regPending:'Sign-up received. Your account will be activated once the admin approves it; until then you can only view.',regRej:'Your sign-up request was declined.',regOk:'Your account was approved! You can start.',apprNote:'Your email address and phone number will be sent to the site admin to approve the sign-up.',phone:'Mobile phone',phoneHint:'Israeli mobile, or an international number starting with +',ePhone:'That phone number isn’t valid. Enter your real mobile number (05X plus 7 digits), or an international number starting with +.',ePhoneUsed:'This phone number is already registered.',logout:'Log out',welcome:'You’re signed up! Now create your profile.',hello:'You’re logged in.',bye:'You’re logged out.',mkProfile:'Create profile',mAdmin:'Site admin',
+ authCta:'Sign up / Log in',login:'Log in',register:'Sign up',email:'Email',emailOrUser:'Email or username',pw:'Password',pw2:'Confirm password',pwHint:'At least 8 characters',doLogin:'Log in',doReg:'Create account',eEmail:'That email address isn’t valid.',ePw:'The password needs at least 8 characters.',ePw2:'The passwords don’t match.',eExists:'An account with this email already exists. You can log in.',eBad:'Wrong login details.',eFail:'Couldn’t save. Check that the browser allows local storage.',evSent:n=>`"${n}" was sent for approval. Once approved it appears on the board.`,evDup:'This event was already submitted.',evEName:'Enter the event name (at least 3 characters).',evEDate:'Pick a date for the event.',evEPast:'The date must be between today and two years from now.',evEPlace:'Enter where the event takes place.',evBusy:'Lots of events came in today. Try again tomorrow.',evFail:'The event wasn’t sent. Check your connection and try again.',evPub:'Event submissions work on the public site:',evT:'Event to approve',evOk:'Approve and publish',evIsOk:'The event is approved and on the board.',evIsRej:'The event was declined and is not on the board.',evBy:'Sent by',apT:'Sign-up request',loading2:'Loading…',apOk:'Approve sign-up',apRej:'Decline',apIsOk:'Sign-up approved.',apIsRej:'Sign-up declined.',apIsPend:'Waiting for your decision.',apBad:'This link is invalid or expired.',apFail:'Couldn’t reach the approval service. Try again.',regPending:'Sign-up received. Your account will be activated once the admin approves it; until then you can only view.',regRej:'Your sign-up request was declined.',regOk:'Your account was approved! You can start.',apprNote:'Your email address and phone number will be sent to the site admin to approve the sign-up.',phone:'Mobile phone',phoneHint:'Israeli mobile, or an international number starting with +',ePhone:'That phone number isn’t valid. Enter your real mobile number (05X plus 7 digits), or an international number starting with +.',ePhoneUsed:'This phone number is already registered.',logout:'Log out',welcome:'You’re signed up! Now create your profile.',hello:'You’re logged in.',bye:'You’re logged out.',mkProfile:'Create profile',mAdmin:'Site admin',
  all:'All tracks',favs:'Favourites',noFav:'No saved tracks yet. Tap the heart to save one.',seek:'Track position',track:n=>`Track ${n}`}};
 const u=(k,...a)=>{const v=(U[TIL.lang()]||U.he)[k]??U.he[k];return typeof v==='function'?v(...a):v};
 TIL.u=u;TIL.share=o=>share(o);
@@ -2134,6 +2134,32 @@ const syncAuth=()=>{if(!A)return;const s=sessNow();authBtn.hidden=!!s;authBtn.se
     acts.addEventListener('click',async e=>{const b=e.target.closest('[data-s]');if(!b)return;qa('button',acts).forEach(x=>x.disabled=true);try{const z=await call({a:'decide',id:rid,k:rk,s:b.dataset.s});if(z.ok){body.innerHTML=`<b dir="ltr" style="font-size:18px;color:var(--ink)">${esc(z.email)}</b><br>${esc(lab(z.s))}`;acts.hidden=true;toast(lab(z.s))}else{body.textContent=u('apBad');acts.hidden=true}}catch{qa('button',acts).forEach(x=>x.disabled=false);toast(u('apFail'))}})}
    catch{body.textContent=u('apFail')}},600)}}
 
+/* ---------- events form: sends to the approval service; nothing is listed before the admin approves it by email ---------- */
+{const f=$('evForm'),APU=A&&A.approvalUrl,td=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+ if(f&&!APU){qa('.fld,.two,button,[data-t=evp]',f).forEach(x=>{x.style.display='none'}); /* the genre select stays in the DOM: the base script fills it on every language change */
+  if(inClaude){const p=document.createElement('p');p.className='note';const lab=()=>{p.innerHTML=`${esc(u('evPub'))} <a href="https://osmomusic.github.io/tranceil/#events" target="_blank" rel="noopener" dir="ltr">osmomusic.github.io/tranceil</a>`};lab();TIL.listeners.push(lab);f.append(p)}else f.hidden=true}
+ else if(f){f.noValidate=true;const er=document.createElement('p'),sb=q('button[type=submit]',f);er.className='err';er.setAttribute('role','alert');er.hidden=true;f.insertBefore(er,sb);
+  const el=k=>f.elements[k],fail=(k,x)=>{er.textContent=u(k);er.hidden=false;x&&x.focus()};el('d').min=td();
+  f.addEventListener('input',()=>{er.hidden=true});
+  f.addEventListener('submit',async e=>{e.preventDefault();if(sb.disabled)return;const n=el('n').value.trim(),d=el('d').value,p=el('p').value.trim(),mx=String(+td().slice(0,4)+2)+td().slice(4);
+   if(n.length<3)return fail('evEName',el('n'));if(!d)return fail('evEDate',el('d'));if(d<td()||d>mx)return fail('evEPast',el('d'));if(p.length<2)return fail('evEPlace',el('p'));
+   er.hidden=true;sb.disabled=true;
+   try{const s=sessNow(),r=await fetch(APU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'event',n,d,g:el('g').value,p,by:(s&&s.email)||''}),signal:AbortSignal.timeout(25000)}).then(x=>x.json());
+    if(r.ok){toast(r.dup?u('evDup'):u('evSent',n));f.reset()}else fail({name:'evEName',date:'evEPast',place:'evEPlace',busy:'evBusy'}[r.e]||'evFail')}
+   catch{fail('evFail')}finally{sb.disabled=false}})}}
+
+/* ---------- event approval: the links in the admin's email open here ---------- */
+{const qs=new URLSearchParams(location.search),eid=qs.get('evt'),ek=qs.get('k'),APU=A&&A.approvalUrl;
+ if(eid&&ek&&APU){const clean=()=>history.replaceState(null,'',location.pathname+location.hash);
+  const call=o=>fetch(APU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(r=>r.json());
+  setTimeout(async()=>{const d=Dlg.open(`<div class="auth"><h2 style="font-size:22px">${esc(u('evT'))}</h2><p class="note" id="evB">${esc(u('loading2'))}</p><div class="aa" id="evA" hidden><button class="btn sm" type="button" data-s="ok">${esc(u('evOk'))}</button><button class="sbtn" type="button" data-s="rej">${esc(u('apRej'))}</button></div></div>`,{label:u('evT'),onClose:clean});
+   const body=q('#evB',d),acts=q('#evA',d),lab=s=>u(s==='ok'?'evIsOk':s==='rej'?'evIsRej':'apIsPend'),dm=v=>String(v||'').split('-').reverse().join('/');
+   const show=r=>{body.innerHTML=`<b style="font-size:18px;color:var(--ink)">${esc(r.n)}</b><br><span class="num" dir="ltr">${esc(dm(r.d))}</span> · ${esc(r.p)}${r.g?' · '+esc(r.g):''}${r.by?`<br>${esc(u('evBy'))}: <span dir="ltr">${esc(r.by)}</span>`:''}<br>${esc(lab(r.s))}`};
+   try{const r=await fetch(APU+'?a=evinfo&id='+encodeURIComponent(eid)+'&k='+encodeURIComponent(ek)).then(x=>x.json());if(!r.ok){body.textContent=u('apBad');return}
+    show(r);acts.hidden=false;q(`[data-s="${qs.get('do')==='reject'?'rej':'ok'}"]`,acts).focus();
+    acts.addEventListener('click',async e=>{const b=e.target.closest('[data-s]');if(!b)return;qa('button',acts).forEach(x=>x.disabled=true);try{const z=await call({a:'evdecide',id:eid,k:ek,s:b.dataset.s});if(z.ok){show(z);acts.hidden=true;toast(lab(z.s));TIL.evReload&&TIL.evReload()}else{body.textContent=u('apBad');acts.hidden=true}}catch{qa('button',acts).forEach(x=>x.disabled=false);toast(u('apFail'))}})}
+   catch{body.textContent=u('apFail')}},600)}}
+
 /* the community sheet animates once per opening, not on every re-render */
 new MutationObserver(()=>{const h=$('hub');if(!h)return;if(h.hidden){h._seen=0;return}if(!h._seen){h._seen=1;h.classList.add('fresh');setTimeout(()=>h.classList.remove('fresh'),460)}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 
@@ -2183,7 +2209,13 @@ const two=t=>({he:t,en:t}),dparts=s=>{const[y,mo,d]=String(s||'').split('-').map
 const toItem={news:x=>{const p=dparts(x.date);return{d:p?{he:`${p.d} ${MHF[p.mo]} ${p.y}`,en:`${ME[p.mo]} ${p.d}, ${p.y}`}:two(''),t:two(x.t),p:two(x.p||'')}},
  mag:(x,i)=>({bg:BG[i%BG.length],k:two(x.k||''),t:two(x.t)}),
  tours:x=>{const p=dparts(x.date);return{m:p?{he:MH[p.mo],en:ME[p.mo]}:two(''),dd:p?String(p.d):'',y:p?String(p.y):'',t:two(x.t),l:two(x.l||'')}}};
-const applyContent=()=>{const c=X.content||{},hid=new Set(c.hide||[]);for(const k of ['news','mag','tours']){const own=(c[k]||[]).map((x,i)=>toItem[k](x,i)),rest=base[k].filter(x=>!hid.has(k+':'+x.t.he));D[k].length=0;D[k].push(...own,...rest)}TIL.redraw()};
+/* community events: sent from the site's form, approved by email, served back by the approval service */
+const EVU=(typeof claude!=='undefined'&&claude.auth&&claude.auth.approvalUrl)||'';let evx=[];
+const setEvx=l=>{const t=new Date(),td=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+ evx=(Array.isArray(l)?l:[]).filter(x=>x&&x.n&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)&&x.d>=td).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).map(x=>toItem.tours({t:String(x.n),date:x.d,l:[x.p,x.g].filter(Boolean).join(' · ')}))};
+const applyContent=()=>{const c=X.content||{},hid=new Set(c.hide||[]);for(const k of ['news','mag','tours']){const own=(c[k]||[]).map((x,i)=>toItem[k](x,i)),rest=base[k].filter(x=>!hid.has(k+':'+x.t.he));D[k].length=0;D[k].push(...own,...(k==='tours'?evx:[]),...rest)}TIL.redraw()};
+TIL.evReload=async()=>{if(!EVU)return;try{const r=await fetch(EVU+'?a=events').then(x=>x.json());if(!r.ok)return;const j=JSON.stringify(r.events||[]);let was='';try{was=localStorage.getItem('til-events')||'';localStorage.setItem('til-events',j)}catch{}if(j===was&&evx.length===(r.events||[]).length)return;setEvx(r.events);applyContent()}catch{}};
+if(EVU)try{setEvx(JSON.parse(localStorage.getItem('til-events')||'[]'))}catch{}
 const lum=h=>{const n=parseInt(String(h).slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)};
 const applyTheme=(th=X.theme||{})=>{const r=document.documentElement.style,set=(k,v)=>v?r.setProperty(k,v):r.removeProperty(k);
  set('--pink',th.c1);set('--cor',th.c2);set('--org',th.c3);
@@ -2282,7 +2314,8 @@ let comKey='';TIL.on('com',()=>{const c=C(),k=c?c.S.profiles.size+':'+(c.me()?1:
 /* ---------- boot ---------- */
 (async()=>{let file={};if(location.protocol!=='file:')try{const r=await fetch('content.json',{cache:'no-cache'});if(r.ok)file=await r.json()}catch{}
  const fromFile=()=>{X.content={news:[],mag:[],tours:[],hide:[],...(file.content||{})};X.theme=file.theme||{};if(file.cfg)X.cfg={modPosts:true,...file.cfg}};fromFile();
- if(file.content||file.theme){applyContent();applyTheme()}
+ if(file.content||file.theme||evx.length){applyContent();applyTheme()}
+ TIL.evReload();
  let db=null,user=null;try{[db,user]=await Promise.all([claude.use('db'),claude.use('user')])}catch{}
  X.db=db;if(!db){X.ready=true;renderFeed();X.booted=true;return}
  if(user){X.uid=await user.id();X.admin=!!X.uid&&!!(await user.isOwner());X.banned=await TIL.banned(db,X.uid);const w=await user.can('data.write');X.ro=!!X.uid&&w===false;if(X.uid&&w!==false&&!X.banned)X.assets=await claude.use('assets')}
