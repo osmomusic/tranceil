@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /tranceil/admin/
+
+Sitemap: https://osmomusic.github.io/tranceil/sitemap.xml
