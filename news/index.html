@@ -840,11 +840,13 @@ const G=[
  {n:{he:'אסיד',en:'Acid'},pos:84,b:[128,140],p:{he:'הצליל המתפתל של ה־TB-303 — חוצה ז\'אנרים, מאסיד טראנס ועד טכנו.',en:'The squelching TB-303 — crossing genres from acid trance to techno.'}},
  {n:{he:'טכנו',en:'Techno'},pos:96,b:[125,140],p:{he:'חזרתי, היפנוטי ומינימלי. המקצב הוא הכול, והמלודיה כמעט נעלמת.',en:'Repetitive, hypnotic and minimal. Rhythm is everything; melody all but disappears.'}}];
 const mag=[{bg:'radial-gradient(70% 100% at 30% 100%,#FFB347,#F53283 45%,#10111C)',k:{he:'מדריך',en:'Guide'},t:{he:'מה ההבדל בין אפליפטינג לפרוגרסיב?',en:'Uplifting vs progressive: what’s the difference?'},p:{he:'מדריך האזנה קצר: קצב, מבנה ובילדאפ — ואיך מזהים כל סגנון ברחבה.',en:'A short listening guide: tempo, structure and builds — and how to spot each on the floor.'}},
- {bg:'linear-gradient(135deg,#191A26,#3A1D4A 50%,#FF8533)',k:{he:'היסטוריה',en:'History'},t:{he:'מגואה לפארק הירדן: איך הטראנס הפך לישראלי',en:'From Goa to Jordan Park: how trance became Israeli'},p:{he:'מהמסיבות של סוף שנות השמונים ועד ההרכבים שהופיעו בכל פסטיבל בעולם.',en:'From the late-eighties parties to acts that played every festival on earth.'}},
- {bg:'linear-gradient(160deg,#F53283,#191A26 60%,#09090F)',k:{he:'סיכום שנה',en:'Year in review'},t:{he:'2026: השנה שהטראנס חזר למרכז',en:'2026: the year trance came back to the centre'},p:{he:'טייסטו, 25 שנה ל־A State of Trance ופסטיבלים חדשים — והגבול המיטשטש עם המלודיק טכנו.',en:'Tiësto, 25 years of A State of Trance, new festivals — and the blurring line with melodic techno.'}},
+ {bg:'linear-gradient(135deg,#191A26,#3A1D4A 50%,#FF8533)',k:{he:'היסטוריה',en:'History'},t:{he:'מגואה לרחבות של ישראל: איך הטראנס הפך לישראלי',en:'From Goa to Israel’s dancefloors: how trance became Israeli'},p:{he:'מהמסיבות של סוף שנות השמונים ועד ההרכבים שהופיעו בכל פסטיבל בעולם.',en:'From the late-eighties parties to acts that played every festival on earth.'}},
+ {bg:'linear-gradient(160deg,#F53283,#191A26 60%,#09090F)',k:{he:'סיכום שנה',en:'Year in review'},t:{he:'2026: השנה שהטראנס חזר למרכז',en:'2026: the year trance came back to the centre'},p:{he:'25 שנה ל־A State of Trance, טראנס בסטים של טכנו, והגבול המיטשטש עם המלודיק טכנו.',en:'25 years of A State of Trance, trance inside techno sets, and the blurring line with melodic techno.'}},
  {bg:'linear-gradient(200deg,#FFB347,#FF8533 40%,#10111C)',k:{he:'מדריך',en:'Guide'},t:{he:'BPM למתחילים: למה 138 מרגיש אחרת מ־128',en:'BPM for beginners: why 138 feels different from 128'},p:{he:'איך הקצב משנה את התחושה ברחבה, ולמה כל סגנון יושב בטווח משלו.',en:'How tempo changes the feel on the floor, and why each style sits in its own range.'}},
  {bg:'radial-gradient(80% 110% at 70% 110%,#FF8533,#3A1D4A 50%,#09090F)',k:{he:'תרבות',en:'Culture'},t:{he:'מסיבות טבע: המדריך למי שיוצא בפעם הראשונה',en:'Nature parties: a first-timer’s guide'},p:{he:'מה לקחת, איך להתנהל בשטח, ואיך לשמור על עצמכם ועל הטבע.',en:'What to bring, how to get around, and how to look after yourself and the land.'}},
  {bg:'linear-gradient(120deg,#2B3A8C,#F53283 55%,#FF8533)',k:{he:'סצנה',en:'Scene'},t:{he:'הדור החדש: בין טראנס למלודיק טכנו',en:'The new generation: between trance and melodic techno'},p:{he:'למה יותר ויותר מפיקים נעים בין שני העולמות, ומה זה עושה לסאונד.',en:'Why more and more producers move between both worlds, and what it does to the sound.'}}];
+['uplifting-vs-progressive','goa-to-israel','trance-2026','bpm-guide','nature-parties-guide','trance-and-melodic-techno'].forEach((s,i)=>{if(mag[i])mag[i].s=s});
+TIL.artHref=m=>{const r=document.documentElement.dataset.root||'';return m.s?r+'magazine/'+m.s+'/':(m.id&&m.b?r+'magazine/?a='+encodeURIComponent(m.id):'')};
 const hist=[{y:'1989',p:{he:'מטיילים חוזרים מגואה עם המוזיקה ועם המסיבות. מתחילות מסיבות הטבע הראשונות.',en:'Travellers return from Goa with the music and the parties. The first nature parties begin.'}},{y:'1994',p:{he:'אסטרל פרוג\'קשן יוצאים לדרך ומציבים את ישראל על מפת הגואה־טראנס העולמית.',en:'Astral Projection launch and put Israel on the global Goa trance map.'}},{y:'1996',p:{he:'אינפקטד מאשרום נוסדים בחיפה, ובתוך כמה שנים הופכים לשם מוכר בעולם.',en:'Infected Mushroom form in Haifa and within a few years become a global name.'}},{y:'2016',p:{he:'Great Spirit של וויני וויצ\'י מגיע לכל במה מרכזית ומביא את הפסיי הישראלי למיינסטרים.',en:'Vini Vici’s Great Spirit hits every main stage, taking Israeli psy mainstream.'}},{y:{he:'היום',en:'Today'},p:{he:'דור חדש שנע בין טראנס לטכנו, פסטיבלים גדולים בארץ — ו־TranceIL חוזר לתעד את כל זה.',en:'A new generation moving between trance and techno, big festivals at home — and TranceIL is back to document it.'}}];
 const tours=[{m:{he:'דצמ׳',en:'Dec'},dd:'31',y:'2026',t:{he:'סוון ואת — סט כל הלילה, סיום ה־T.R.A.N.C.E. Winter Tour',en:'Sven Väth — all-night set closing the T.R.A.N.C.E. Winter Tour'},l:{he:'Womb, טוקיו',en:'Womb, Tokyo'}},{m:{he:'פבר׳',en:'Feb'},dd:'',y:'2027',t:{he:'Dreamstate Australia — טייסטו בסט טראנס בלעדי',en:'Dreamstate Australia — Tiësto exclusive trance set'},l:{he:'אוסטרליה',en:'Australia'}},{m:{he:'אפר׳',en:'Apr'},dd:'',y:'2027',t:{he:'Coachella 2027 — טייסטו ומרטין גאריקס בליינאפ',en:'Coachella 2027 — Tiësto and Martin Garrix on the lineup'},l:{he:'אינדיו, קליפורניה',en:'Indio, California'}}];
 const L=o=>typeof o==='object'?(o[LANG]??o.he):o;
@@ -858,7 +860,7 @@ const drawSpec=()=>{};
 $('q').addEventListener('input',drawNews);
 let magX=0,magPause=0,magHold=false,magVis=false,magSync=false;
 const magPeriod=()=>{const c=$('mag').children;return c.length>1?c[c.length/2].offsetLeft-c[0].offsetLeft:0};
-const drawMag=()=>{const one=hid=>mag.map(m=>`<article class="card lift" dir="${LANG==='he'?'rtl':'ltr'}"${hid?' aria-hidden="true"':''}><div class="art" style="background:${m.bg}"></div><div class="t"><span class="date">${esc(L(m.k))}</span><h3>${esc(L(m.t))}</h3><p>${esc(L(m.p))}</p><span class="more">${esc(t('read'))} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" class="arr"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></div></article>`).join('');const el=$('mag');el.innerHTML=one(0)+one(1);magX=el.scrollLeft=magPeriod()/2;$('magL').setAttribute('aria-label',LANG==='he'?'גלילה שמאלה':'Scroll left');$('magR').setAttribute('aria-label',LANG==='he'?'גלילה ימינה':'Scroll right');el.setAttribute('aria-label',t('h_mag'))};
+const drawMag=()=>{const one=hid=>mag.map(m=>`<article class="card lift" dir="${LANG==='he'?'rtl':'ltr'}"${hid?' aria-hidden="true"':''}><div class="art" style="background:${m.bg}"></div><div class="t"><span class="date">${esc(L(m.k))}</span><h3>${esc(L(m.t))}</h3><p>${esc(L(m.p))}</p>${TIL.artHref(m)?`<a class="more" href="${esc(TIL.artHref(m))}"${hid?' tabindex="-1"':''}>${esc(t('read'))}<span class="vh">: ${esc(L(m.t))}</span> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" class="arr"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>`:''}</div></article>`).join('');const el=$('mag');el.innerHTML=one(0)+one(1);magX=el.scrollLeft=magPeriod()/2;$('magL').setAttribute('aria-label',LANG==='he'?'גלילה שמאלה':'Scroll left');$('magR').setAttribute('aria-label',LANG==='he'?'גלילה ימינה':'Scroll right');el.setAttribute('aria-label',t('h_mag'))};
 const drawHist=()=>{$('tl').innerHTML=hist.map(h=>`<li class="card nob"><b class="num">${esc(L(h.y))}</b><p>${esc(L(h.p))}</p></li>`).join('')};
 const drawTours=()=>{$('tours').innerHTML=tours.map(x=>`<div class="card er lift"><div class="cal">${x.dd?`<b>${x.dd}</b>`:''}<span>${esc(L(x.m))}</span><span>${x.y}</span></div><div><h3>${esc(L(x.t))}</h3><p>${esc(L(x.l))}</p></div></div>`).join('');
  $('evGenre').innerHTML=G.map(g=>`<option>${esc(L(g.n))}</option>`).join('')};
@@ -971,8 +973,8 @@ new IntersectionObserver(es=>{visible=es[0].isIntersecting;cancelAnimationFrame(
  el.addEventListener('focusin',()=>hold(6000));el.addEventListener('touchstart',()=>hold(4000),{passive:true});el.addEventListener('wheel',()=>hold(3000),{passive:true});
  el.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}});
  let drag=null;
- el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;drag={x:e.clientX,s:el.scrollLeft};el.classList.add('drag')});
- el.addEventListener('pointermove',e=>{if(!drag)return;el.scrollLeft=drag.s-(e.clientX-drag.x)});
+ el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;drag={x:e.clientX,s:el.scrollLeft};el._mv=false;el.classList.add('drag')});el.addEventListener('click',e=>{if(el._mv){e.preventDefault();e.stopPropagation();el._mv=false}},true);
+ el.addEventListener('pointermove',e=>{if(!drag)return;if(Math.abs(e.clientX-drag.x)>6)el._mv=true;el.scrollLeft=drag.s-(e.clientX-drag.x)});
  el.addEventListener('pointerup',()=>{drag=null;el.classList.remove('drag')});
  const step=d=>{hold(4500);const c=el.children[0];const w=c?c.getBoundingClientRect().width+16:300;const p=magPeriod();let x=el.scrollLeft;if(d<0&&x-w<0){x+=p;el.scrollLeft=x}else if(d>0&&x+w>p*2-el.clientWidth){x-=p;el.scrollLeft=x}el.scrollTo({left:x+d*w,behavior:RM?'auto':'smooth'})};
  $('magL').addEventListener('click',()=>step(-1));$('magR').addEventListener('click',()=>step(1));
@@ -1827,13 +1829,41 @@ form.card.adm-f{padding:16px}
 .auth .chk a,#evForm .note a{color:var(--orgt);font-weight:600}
 
 /* ---------- one page per topic ---------- */
-html[data-page]:not([data-page=home]) main>.wrap:first-child,html[data-page]:not([data-page=home]) main>.wvw,html[data-page]:not([data-page=home]) main>section{display:none}
+html[data-page]:not([data-page=home]) main>div.wrap,html[data-page]:not([data-page=home]) main>.wvw,html[data-page]:not([data-page=home]) main>section{display:none}
 html[data-page=news] main>#news,html[data-page=polls] main>#polls,html[data-page=community] main>#community,html[data-page=magazine] main>#magazine,html[data-page=history] main>#history,html[data-page=events] main>#events{display:block}
 html[data-page=home] main>:is(#news,#polls,#community,#magazine,#history,#events,.wvw){display:none}
 html[data-page]:not([data-page=home]) main>section{min-height:60vh}
 .sec h1.eye{margin-top:0;letter-spacing:normal;line-height:1.4}
 main#top:focus{outline:none}
 .prow small .pn{font-weight:700;color:var(--orgt);margin-inline-end:6px}
+
+/* ---------- magazine: links on cards, article pages ---------- */
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mag3 .card{position:relative}
+.mag3 .card a.more{color:inherit;text-decoration:none}
+.mag3 .card a.more::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.mag3 .card a.more:focus-visible{outline:none}
+.mag3 .card:has(a.more:focus-visible){outline:3px solid var(--org);outline-offset:3px}
+html[data-page=article] main>#article{display:block}
+html[lang=he] .post [data-l=en],html[lang=en] .post [data-l=he]{display:none}
+.post .pw{max-width:760px;margin:0 auto}
+.post .crumb{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin-bottom:22px}
+.post .crumb a{color:var(--mute);text-decoration:none}.post .crumb a:hover{color:var(--ink);text-decoration:underline}
+.post .eye{margin:0 0 14px}
+.post h1.post-t{font-size:clamp(32px,4.6vw,54px);line-height:1.1;letter-spacing:-.02em;margin:0 0 18px}
+.post .lead{font-size:clamp(18px,2vw,21px);line-height:1.65;color:var(--mute);margin:0 0 28px}
+.post .cover{height:clamp(160px,26vw,280px);border-radius:28px;margin:0 0 36px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.post .pb{font-size:18px;line-height:1.85}
+.post .pb h2{font-size:clamp(22px,2.6vw,28px);line-height:1.3;margin:40px 0 10px}
+.post .pb p{margin:0 0 18px;color:var(--ink)}
+.post .pb ul{margin:0 0 18px;padding-inline-start:24px}.post .pb li{margin:6px 0}
+.more-art{margin-top:56px;padding-top:28px;border-top:1px solid var(--line)}
+.more-art h2{font-size:22px;margin:0 0 16px}
+.more-art ul{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:12px}
+.more-art li a{display:grid;gap:4px;padding:16px 20px;border-radius:20px;border:1px solid var(--line2);background:var(--surf);color:var(--ink);text-decoration:none}
+.more-art li a:hover{border-color:var(--org)}
+.more-art li b{font-size:17px}
+.post.rd{max-width:680px}.post.rd .rd-t{font-size:clamp(26px,3.4vw,36px);margin:0 0 12px}.post.rd p{font-size:17px;line-height:1.8}
 
 /* ---------- accessibility settings (classes on <html>, set before first paint) ---------- */
 html.a-fs1 body{zoom:1.15}
@@ -2031,7 +2061,7 @@ const buildIndex=()=>{const d=TIL.data,o=[];
  for(const id of ['faq','club']){const h=q(`#${id} h2`);h&&o.push({k:'sec',t:h.textContent,s:u('tSec'),go:()=>go('#'+id)})}
  o.push({k:'play',t:u('mPlayer'),s:'SoundCloud',go:()=>{Player.start()||window.open(Player.SRC,'_blank','noopener')}});
  d.news.forEach(n=>o.push({k:'news',t:L(n.t),b:L(n.p),s:u('tNews')+' · '+L(n.d),go:()=>{const i=$('q');if(i&&i.value){i.value='';i.dispatchEvent(new Event('input'))}const h=byText('#news h3',L(n.t));h?flash(h.closest('.card')||h):go('#news')}}));
- d.mag.forEach(m=>o.push({k:'mag',t:L(m.t),b:L(m.p||''),s:u('tMag')+' · '+L(m.k),go:()=>{const h=byText('#mag h3',L(m.t));h?flash(h.closest('.card')||h):go('#magazine')}}));
+ d.mag.forEach(m=>o.push({k:'mag',t:L(m.t),b:L(m.p||''),s:u('tMag')+' · '+L(m.k),go:()=>{const href=TIL.artHref&&TIL.artHref(m);if(href){location.href=href;return}const h=byText('#mag h3',L(m.t));h?flash(h.closest('.card')||h):go('#magazine')}}));
  d.hist.forEach(h=>o.push({k:'hist',t:L(h.y),b:L(h.p),s:u('tHist'),go:()=>{const b=byText('#tl b',L(h.y));b?flash(b.closest('li')):go('#history')}}));
  d.tours.forEach(x=>o.push({k:'ev',t:L(x.t),b:L(x.l),s:u('tEv')+' · '+[x.dd,L(x.m),x.y].filter(Boolean).join(' '),go:()=>{const h=byText('#tours h3',L(x.t));h?flash(h.closest('.card')):go('#events')}}));
  d.faq.forEach(f=>o.push({k:'faq',t:L(f.q),b:L(f.a),s:u('tFaq'),go:()=>{const b=qa('#faqList button[aria-expanded]').find(e=>q('span',e)?.textContent===L(f.q));if(b){if(b.getAttribute('aria-expanded')!=='true')b.click();flash(b.closest('.card'))}else go('#faq')}}));
@@ -2283,7 +2313,7 @@ he:{feed:'פיד הקהילה',fPh:'מה קורה ברחבה?',fImg:'תמונה'
  modOn:'פוסטים חדשים דורשים אישור מנהל',pendOnly:'ממתינים',all:'הכול',approve:'אישור',reject:'דחייה',noPosts:'אין פוסטים להצגה.',ok:'מאושר',
  noUsers:'אין משתמשים רשומים.',sus:'השהיה',unsus:'ביטול השהיה',susd:'מושהה',admin:'מנהל',mkAdmin:'מינוי למנהל',rmAdmin:'הסרת ניהול',delUser:'מחיקת משתמש',you:'אתם',noProfile:'בלי פרופיל',delUserNote:'מחיקת משתמש מוחקת את הפרופיל, החברויות, הסטוריז, הפוסטים והסקרים שלו. תגובות והצבעות נשארות בלי שם.',
  noPolls:'אין סקרים.',block:'חסימה',unblock:'ביטול חסימה',blocked:'חסום',votes:'הצבעות',
- kNews:'חדשות',kMag:'מגזין',kEv:'אירועים',add:'הוספה',edit:'עריכה',save:'שמירה',cancel:'ביטול',title:'כותרת',text:'טקסט',kick:'תווית (למשל: מדריך)',place:'מקום',date:'תאריך',hide:'הסתרה',show:'הצגה',builtin:'תוכן מובנה',mine:'תוכן שהוספתם',hidden:'מוסתר',saved:'נשמר.',need:'חסרים שדות חובה.',
+ kNews:'חדשות',kMag:'מגזין',kEv:'אירועים',add:'הוספה',edit:'עריכה',save:'שמירה',cancel:'ביטול',title:'כותרת',text:'טקסט',kick:'תווית (למשל: מדריך)',sum:'תקציר (מופיע בכרטיס)',artBody:'הכתבה המלאה',artHint:'פסקאות מופרדות בשורה ריקה. שורה שמתחילה ב־## היא כותרת משנה.',artMiss:'הכתבה לא נמצאה.',place:'מקום',date:'תאריך',hide:'הסתרה',show:'הצגה',builtin:'תוכן מובנה',mine:'תוכן שהוספתם',hidden:'מוסתר',saved:'נשמר.',need:'חסרים שדות חובה.',
  c1:'צבע ראשון (ורוד)',c2:'צבע אמצעי (קורל)',c3:'צבע שלישי (כתום)',rad:'עיגול פינות',fx:'אפקטים ברקע (חלקיקים ואייקונים צפים)',dmode:'מצב ברירת מחדל',dark:'כהה',light:'בהיר',h1a:'כותרת ראשית, שורה 1',h1b:'כותרת ראשית, שורה 2',lede:'טקסט פתיחה',reset:'איפוס לעיצוב המקורי',heroT:'טקסטים בראש העמוד (עברית)',
  pubT:'פרסום לכל הגולשים',pubP:'האתר רץ בלי שרת, ולכן תוכן ועיצוב ששמרתם כאן מופיעים רק בדפדפן הזה. כדי שכל הגולשים יראו אותם, מורידים את הקובץ content.json ומעלים אותו למאגר ב-GitHub במקום הקובץ הקיים.',pubC:'כאן השינויים נשמרים בשרת ומופיעים מיד לכל מי שיש לו גישה לעמוד. את הקובץ צריך רק כדי לעדכן גם את האתר ב-GitHub.',dl:'הורדת content.json',copy:'העתקה',copied:'הועתק.',imp:'טעינת קובץ content.json',impOk:'הקובץ נטען ונשמר.',impBad:'הקובץ לא תקין.',pubUsers:'משתמשים, פוסטים וסקרים לא נכללים בקובץ: בלי שרת הם נשמרים בדפדפן של כל גולש.'},
 en:{feed:'Community feed',fPh:'What’s happening on the dancefloor?',fImg:'Image',fSend:'Post',fNeed:'Log in and create a profile to post.',fEmpty:'No posts yet. The first one can be yours.',fSent:'Your post was sent for admin approval.',fPub:'Post published.',pend:'Awaiting approval',rej:'Rejected',banned:'Your account is suspended. You can only view.',roAcc:'Your account is waiting for admin approval. Until then you can only view.',big:'Image too large (max 8MB).',fail:'That didn’t work. Try again.',noAdmin:'This account has no admin access.',del:'Delete',again:'Click again to confirm',like:'Like',
@@ -2291,7 +2321,7 @@ en:{feed:'Community feed',fPh:'What’s happening on the dancefloor?',fImg:'Imag
  modOn:'New posts need admin approval',pendOnly:'Pending',all:'All',approve:'Approve',reject:'Reject',noPosts:'No posts to show.',ok:'Approved',
  noUsers:'No registered users.',sus:'Suspend',unsus:'Unsuspend',susd:'Suspended',admin:'Admin',mkAdmin:'Make admin',rmAdmin:'Remove admin',delUser:'Delete user',you:'You',noProfile:'No profile',delUserNote:'Deleting a user removes their profile, friendships, stories, posts and polls. Comments and votes stay without a name.',
  noPolls:'No polls.',block:'Block',unblock:'Unblock',blocked:'Blocked',votes:'votes',
- kNews:'News',kMag:'Magazine',kEv:'Events',add:'Add',edit:'Edit',save:'Save',cancel:'Cancel',title:'Title',text:'Text',kick:'Label (e.g. Guide)',place:'Place',date:'Date',hide:'Hide',show:'Show',builtin:'Built-in content',mine:'Content you added',hidden:'Hidden',saved:'Saved.',need:'Required fields are missing.',
+ kNews:'News',kMag:'Magazine',kEv:'Events',add:'Add',edit:'Edit',save:'Save',cancel:'Cancel',title:'Title',text:'Text',kick:'Label (e.g. Guide)',sum:'Summary (shown on the card)',artBody:'Full article',artHint:'Separate paragraphs with a blank line. A line starting with ## is a subheading.',artMiss:'Article not found.',place:'Place',date:'Date',hide:'Hide',show:'Show',builtin:'Built-in content',mine:'Content you added',hidden:'Hidden',saved:'Saved.',need:'Required fields are missing.',
  c1:'First colour (pink)',c2:'Middle colour (coral)',c3:'Third colour (orange)',rad:'Corner rounding',fx:'Background effects (particles and floating icons)',dmode:'Default mode',dark:'Dark',light:'Light',h1a:'Headline, line 1',h1b:'Headline, line 2',lede:'Intro text',reset:'Reset to the original design',heroT:'Hero texts (Hebrew)',
  pubT:'Publish to all visitors',pubP:'The site runs without a server, so content and design saved here show only in this browser. To show them to everyone, download content.json and upload it to the GitHub repository in place of the existing file.',pubC:'Here changes are saved on the server and show at once to everyone with access to this page. The file is only needed to update the GitHub site too.',dl:'Download content.json',copy:'Copy',copied:'Copied.',imp:'Load a content.json file',impOk:'File loaded and saved.',impBad:'That file isn’t valid.',pubUsers:'Users, posts and polls are not in the file: without a server they live in each visitor’s browser.'}};
 const m=(k,...a)=>{const v=(M[TIL.lang()]||M.he)[k]??M.he[k];return typeof v==='function'?v(...a):v};
@@ -2307,13 +2337,20 @@ const BG=['linear-gradient(135deg,#F53283,#191A26 60%,#09090F)','linear-gradient
 const MH=['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'],ME=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MHF=['בינואר','בפברואר','במרץ','באפריל','במאי','ביוני','ביולי','באוגוסט','בספטמבר','באוקטובר','בנובמבר','בדצמבר'];
 const two=t=>({he:t,en:t}),dparts=s=>{const[y,mo,d]=String(s||'').split('-').map(Number);return y&&mo&&d?{y,mo:mo-1,d}:null};
 const toItem={news:x=>{const p=dparts(x.date);return{d:p?{he:`${p.d} ${MHF[p.mo]} ${p.y}`,en:`${ME[p.mo]} ${p.d}, ${p.y}`}:two(''),t:two(x.t),p:two(x.p||'')}},
- mag:(x,i)=>({bg:BG[i%BG.length],k:two(x.k||''),t:two(x.t)}),
+ mag:(x,i)=>({bg:BG[i%BG.length],k:two(x.k||''),t:two(x.t),p:two(x.p||''),id:x.id,b:x.b||''}),
  tours:x=>{const p=dparts(x.date);return{m:p?{he:MH[p.mo],en:ME[p.mo]}:two(''),dd:p?String(p.d):'',y:p?String(p.y):'',t:two(x.t),l:two(x.l||'')}}};
 /* community events: sent from the site's form, approved by email, served back by the approval service */
 const EVU=(typeof claude!=='undefined'&&claude.auth&&claude.auth.approvalUrl)||'';let evx=[];
 const setEvx=l=>{const t=new Date(),td=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
  evx=(Array.isArray(l)?l:[]).filter(x=>x&&x.n&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)&&x.d>=td).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).map(x=>toItem.tours({t:String(x.n),date:x.d,l:[x.p,x.g].filter(Boolean).join(' · ')}))};
 const applyContent=()=>{const c=X.content||{},hid=new Set(c.hide||[]);for(const k of ['news','mag','tours']){const own=(c[k]||[]).map((x,i)=>toItem[k](x,i)),rest=base[k].filter(x=>!hid.has(k+':'+x.t.he));D[k].length=0;D[k].push(...own,...(k==='tours'?evx:[]),...rest)}TIL.redraw()};
+/* admin-added articles open in a reader at magazine/?a=<id> */
+const artHTML=txt=>String(txt||'').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>b.startsWith('## ')?`<h3>${esc(b.slice(3))}</h3>`:`<p>${esc(b).replace(/\n/g,'<br>')}</p>`).join('');
+let artDone=false;
+const openArt=soft=>{const id=new URLSearchParams(location.search).get('a');if(!id||artDone)return;const x=(X.content.mag||[]).find(a=>a.id===id);if(soft&&!(x&&x.b))return;artDone=true;
+ const clean=()=>{const u=new URL(location.href);u.searchParams.delete('a');history.replaceState(history.state,'',u)};
+ if(!x||!x.b){toast(m('artMiss'));clean();return}
+ TIL.Dlg.open(`<article class="post rd"><span class="eye">${esc(x.k||m('kMag'))}</span><h2 class="rd-t">${esc(x.t)}</h2>${x.p?`<p class="lead">${esc(x.p)}</p>`:''}${artHTML(x.b)}</article>`,{label:x.t,onClose:clean})};
 TIL.evReload=async()=>{if(!EVU)return;try{const r=await fetch(EVU+'?a=events').then(x=>x.json());if(!r.ok)return;const j=JSON.stringify(r.events||[]);let was='';try{was=localStorage.getItem('til-events')||'';localStorage.setItem('til-events',j)}catch{}if(j===was&&evx.length===(r.events||[]).length)return;setEvx(r.events);applyContent()}catch{}};
 if(EVU)try{setEvx(JSON.parse(localStorage.getItem('til-events')||'[]'))}catch{}
 const lum=h=>{const n=parseInt(String(h).slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)};
@@ -2365,7 +2402,7 @@ const views={
  polls(){const ps=TIL.polls?TIL.polls.st.polls:[];if(!ps.length)return`<p class="note">${esc(m('noPolls'))}</p>`;
   return ps.map(p=>{const bl=TIL.blk.has(p.id),v=(TIL.polls.st.votes.get(p.id)||new Map()).size;return`<div class="arow" data-id="${esc(p.id)}"><div class="at"><b>${esc(p.q)}</b><p>${esc(name(p.by))} · ${v} ${esc(m('votes'))} ${bl?chip('rej',m('blocked')):''}</p></div><div class="aa"><button type="button" class="sbtn" data-a="${bl?'q-unblk':'q-blk'}">${esc(m(bl?'unblock':'block'))}</button><button type="button" class="sbtn dng" data-a="q-del">${esc(m('del'))}</button></div></div>`}).join('')},
  content(){const c=X.content,own=c[ck]||[],hid=new Set(c.hide||[]),ed=editing,isEv=ck==='tours',isMag=ck==='mag';
-  const form=ed?`<form class="card adm-f" id="cForm"><label class="fld"><span>${esc(m('title'))}</span><input class="in" name="t" required maxlength="160" value="${esc(ed.t||'')}"></label>${isEv?`<label class="fld"><span>${esc(m('place'))}</span><input class="in" name="l" maxlength="120" value="${esc(ed.l||'')}"></label>`:isMag?`<label class="fld"><span>${esc(m('kick'))}</span><input class="in" name="k" maxlength="40" value="${esc(ed.k||'')}"></label>`:`<label class="fld"><span>${esc(m('text'))}</span><textarea class="in" name="p" rows="4" maxlength="1500">${esc(ed.p||'')}</textarea></label>`}${isMag?'':`<label class="fld"><span>${esc(m('date'))}</span><input class="in num" type="date" name="date" value="${esc(ed.date||'')}" ${isEv?'required':''}></label>`}<div class="aa"><button class="btn sm" type="submit">${esc(m('save'))}</button><button class="sbtn" type="button" data-a="c-cancel">${esc(m('cancel'))}</button></div></form>`:`<button type="button" class="btn sm" data-a="c-new">+ ${esc(m('add'))}</button>`;
+  const form=ed?`<form class="card adm-f" id="cForm"><label class="fld"><span>${esc(m('title'))}</span><input class="in" name="t" required maxlength="160" value="${esc(ed.t||'')}"></label>${isEv?`<label class="fld"><span>${esc(m('place'))}</span><input class="in" name="l" maxlength="120" value="${esc(ed.l||'')}"></label>`:isMag?`<label class="fld"><span>${esc(m('kick'))}</span><input class="in" name="k" maxlength="40" value="${esc(ed.k||'')}"></label><label class="fld"><span>${esc(m('sum'))}</span><textarea class="in" name="p" rows="2" maxlength="300">${esc(ed.p||'')}</textarea></label><label class="fld"><span>${esc(m('artBody'))}</span><textarea class="in" name="b" rows="10" maxlength="20000" placeholder="${esc(m('artHint'))}">${esc(ed.b||'')}</textarea></label>`:`<label class="fld"><span>${esc(m('text'))}</span><textarea class="in" name="p" rows="4" maxlength="1500">${esc(ed.p||'')}</textarea></label>`}${isMag?'':`<label class="fld"><span>${esc(m('date'))}</span><input class="in num" type="date" name="date" value="${esc(ed.date||'')}" ${isEv?'required':''}></label>`}<div class="aa"><button class="btn sm" type="submit">${esc(m('save'))}</button><button class="sbtn" type="button" data-a="c-cancel">${esc(m('cancel'))}</button></div></form>`:`<button type="button" class="btn sm" data-a="c-new">+ ${esc(m('add'))}</button>`;
   return`<div class="seg" role="group">${[['news','kNews'],['mag','kMag'],['tours','kEv']].map(([k,l])=>`<button type="button" data-ck="${k}" aria-pressed="${ck===k}">${esc(m(l))}</button>`).join('')}</div>${form}<h4>${esc(m('mine'))}</h4>`+
   (own.length?own.map(x=>`<div class="arow" data-id="${esc(x.id)}"><div class="at"><b>${esc(x.t)}</b><p>${esc(x.date||x.k||'')}</p></div><div class="aa"><button type="button" class="sbtn" data-a="c-edit">${esc(m('edit'))}</button><button type="button" class="sbtn dng" data-a="c-del">${esc(m('del'))}</button></div></div>`).join(''):'<p class="note">—</p>')+
   `<h4>${esc(m('builtin'))}</h4>`+base[ck].map(x=>{const key=ck+':'+x.t.he,h=hid.has(key);return`<div class="arow" data-key="${esc(key)}"><div class="at"><b>${esc(x.t.he)}</b>${h?`<p>${chip('rej',m('hidden'))}</p>`:''}</div><div class="aa"><button type="button" class="sbtn" data-a="c-hide">${esc(m(h?'show':'hide'))}</button></div></div>`}).join('')},
@@ -2404,7 +2441,7 @@ const open=async()=>{if(!X.admin||dlg)return;if(claude.local)accts=await claude.
  dlg.addEventListener('input',e=>{const f=e.target.closest('#tForm');if(f)applyTheme(themeFrom(f))});
  dlg.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;try{
   if(f.id==='tForm'){await saveTheme(themeFrom(f));toast(m('saved'))}
-  else if(f.id==='cForm'){const it={id:editing.id||'c'+Date.now().toString(36),t:f.t.value.trim()};for(const k of ['p','k','l','date'])if(f[k])it[k]=f[k].value.trim();if(!it.t||(ck==='tours'&&!it.date)){toast(m('need'));return}if(ck==='news'&&!it.date)it.date=new Date().toISOString().slice(0,10);
+  else if(f.id==='cForm'){const it={id:editing.id||'c'+Date.now().toString(36),t:f.t.value.trim()};for(const k of ['p','k','l','date','b'])if(f[k])it[k]=f[k].value.trim();if(!it.t||(ck==='tours'&&!it.date)){toast(m('need'));return}if(ck==='news'&&!it.date)it.date=new Date().toISOString().slice(0,10);
    const arr=(X.content[ck]||[]).filter(x=>x.id!==it.id);X.content[ck]=editing.id?(X.content[ck]||[]).map(x=>x.id===it.id?it:x):[it,...arr];editing=null;document.activeElement&&document.activeElement.blur();await saveContent();toast(m('saved'));draw()}}catch{toast(m('fail'))}});
  draw()};
 TIL.admin={is:()=>X.admin,banned:()=>X.banned,open};
@@ -2421,7 +2458,7 @@ let comKey='';TIL.on('com',()=>{const c=C(),k=c?c.S.profiles.size+':'+(c.me()?1:
  if(user){X.uid=await user.id();X.admin=!!X.uid&&!!(await user.isOwner());X.banned=await TIL.banned(db,X.uid);const w=await user.can('data.write');X.ro=!!X.uid&&w===false;if(X.uid&&w!==false&&!X.banned)X.assets=await claude.use('assets')}
  if(X.banned)setTimeout(()=>toast(m('banned')),900);
  const quiet=()=>{},last={},chg=(k,v)=>{const j=JSON.stringify(v);if(last[k]===j)return false;last[k]=j;return true}; /* local snapshots fire on every write: act only on real changes */
- db.doc('site/content').onSnapshot(s=>{const d=s.exists?s.data():null;if(!chg('c',d))return;X.content={news:[],mag:[],tours:[],hide:[],...(d||file.content||{})};applyContent();draw()},quiet);
+ db.doc('site/content').onSnapshot(s=>{const d=s.exists?s.data():null;if(!chg('c',d))return;X.content={news:[],mag:[],tours:[],hide:[],...(d||file.content||{})};applyContent();draw();setTimeout(()=>openArt(true),0)},quiet);
  db.doc('site/theme').onSnapshot(s=>{const d=s.exists?s.data():null;if(!chg('t',d))return;X.theme=d||file.theme||{};TIL.redraw();if(!(dlg&&tab==='theme'))draw()},quiet);
  db.doc('site/cfg').onSnapshot(s=>{const d=s.exists?s.data():null;if(!chg('g',d))return;X.cfg={modPosts:true,...(file.cfg||{}),...(d||{})};rerender()},quiet);
  db.collection('posts').orderBy('at','desc').limit(300).onSnapshot(s=>{const l=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.t&&p.by),first=!X.ready;X.ready=true;if(!chg('p',l)&&!first)return;X.posts=l;rerender()},()=>{X.ready=true;renderFeed()});
@@ -2429,7 +2466,7 @@ let comKey='';TIL.on('com',()=>{const c=C(),k=c?c.S.profiles.size+':'+(c.me()?1:
  db.collection('plk').onSnapshot(s=>{if(!chg('k',s.docs.map(d=>d.id)))return;const mp=new Map();s.docs.forEach(d=>{const v=d.data();if(!mp.has(v.p))mp.set(v.p,new Set());mp.get(v.p).add(v.by)});X.plk=mp;renderFeed()},quiet);
  db.collection('bans').onSnapshot(s=>{const l=s.docs.filter(d=>d.data().sus).map(d=>d.id);if(!chg('b',l))return;X.bans=new Set(l);if(dlg&&tab==='users')draw()},quiet);
  db.collection('blk').onSnapshot(s=>{const l=s.docs.map(d=>d.id);if(!chg('q',l))return;TIL.blk=new Set(l);TIL.polls&&TIL.polls.st.loaded&&TIL.polls.render();if(dlg&&tab==='polls')draw()},quiet);
- X.booted=true;gate()})();
+ X.booted=true;gate();setTimeout(()=>openArt(true),300);setTimeout(()=>openArt(false),2500)})();
 /* /admin (or #admin): open the panel, or ask for a login first */
 function gate(){if(location.hash!=='#admin'||!X.booted)return;if(X.admin){open();return}if(!X.uid&&TIL.openAuth){TIL.openAuth('login');return}toast(m('noAdmin'))}
 addEventListener('hashchange',gate);
