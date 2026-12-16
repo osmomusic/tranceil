@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" data-mode="dark">
+<html lang="he" dir="rtl" data-mode="dark" data-page="home" data-root="">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -46,7 +46,7 @@
 @font-face {font-family: 'Fredoka';font-style: normal;font-display: swap;font-weight: 300 700;src: url(fonts/fredoka-latin-wght-normal.woff2) format('woff2');unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 @font-face {font-family: 'Varela Round';font-style: normal;font-display: swap;font-weight: 400;src: url(fonts/varela-round-hebrew-400-normal.woff2) format('woff2');unicode-range: U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;}
 @font-face {font-family: 'Varela Round';font-style: normal;font-display: swap;font-weight: 400;src: url(fonts/varela-round-latin-400-normal.woff2) format('woff2');unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}</style>
-<script>try{const a=JSON.parse(localStorage.getItem('til-a11y')||'{}'),c=document.documentElement.classList;for(const k of ['hc','still','links','font','space'])if(a[k])c.add('a-'+k);if(a.fs)c.add('a-fs'+a.fs)}catch{}window.__still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a-still');</script>
+<script>try{const a=JSON.parse(localStorage.getItem('til-a11y')||'{}'),c=document.documentElement.classList;for(const k of ['hc','still','links','font','space'])if(a[k])c.add('a-'+k);if(a.fs)c.add('a-fs'+a.fs)}catch{}window.__still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a-still');window.__href=h=>{const d=document.documentElement.dataset,P=['news','polls','community','magazine','history','events'],id=String(h).replace(/^#/,'');if(!d.page)return h;if(P.includes(id))return (d.root||'')+id+'/';if(d.page==='home')return '#'+id;return (d.root||'')+(id==='top'?'':'#'+id)};</script>
 <script>try{const m=localStorage.getItem('til-mode')==='light'?'light':'dark';document.documentElement.dataset.mode=m}catch{}</script>
 <style>
 :root{--pink:#F53283;--org:#FF8533;--amb:#FFB347;--vio:#2B3A8C;--bur:#3A1D4A;--orgt:#FF8533;--brand:linear-gradient(135deg,#F53283 0%,#FF505D 50%,#FF8533 100%);--r:24px;--rs:16px;--ease:cubic-bezier(.2,.8,.2,1);
@@ -212,7 +212,7 @@ nav.main a:hover,nav.main a.on{color:var(--ink);background:var(--surf)}
     <div class="bar">
       <a class="logo" href="#top" aria-label="Trance IL"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#logoMark"/></svg><b>Trance IL</b></a>
       <nav class="main" id="nav" aria-label="ניווט ראשי">
-        <a href="#news" data-t="n1">חדשות</a><a href="#polls" data-t="n3">סקרים</a><a href="#community" data-t="n7">קהילה</a><a href="#magazine" data-t="n4">מגזין</a><a href="#history" data-t="n5">היסטוריה</a><a href="#events" data-t="n6">אירועים</a>
+        <a href="news/" data-t="n1">חדשות</a><a href="polls/" data-t="n3">סקרים</a><a href="community/" data-t="n7">קהילה</a><a href="magazine/" data-t="n4">מגזין</a><a href="history/" data-t="n5">היסטוריה</a><a href="events/" data-t="n6">אירועים</a>
       </nav>
       <div class="ctl">
         <button class="ib" id="srBtn" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
@@ -295,7 +295,7 @@ nav.main a:hover,nav.main a.on{color:var(--ink);background:var(--surf)}
 @keyframes mq{to{transform:translateX(-50%)}}[dir=rtl] .mq div{animation-name:mqr}@keyframes mqr{to{transform:translateX(50%)}}
 .mq:hover div{animation-play-state:paused}
 </style>
-<main id="top">
+<main id="top" tabindex="-1">
 <div class="wrap">
 <section class="hero">
   <canvas id="wav" aria-hidden="true"></canvas>
@@ -304,7 +304,7 @@ nav.main a:hover,nav.main a.on{color:var(--ink);background:var(--surf)}
     <h1 class="reveal"><span data-t="h1a">הטראנס של ישראל</span><br><span class="gt gta" data-t="h1b">חוזר לרחבה</span></h1>
     <p class="lede reveal" data-t="lede">חדשות מהסצנה העולמית, קהילה עם פרופילים וחברים, סקרים, לוח אירועים ומגזין — הבית של כל מי שראה זריחה מהרחבה.</p>
     <div class="ctas reveal">
-      <a class="btn mag" href="#community"><span data-t="cta1">הצטרפות לקהילה</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" class="arr"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+      <a class="btn mag" href="community/"><span data-t="cta1">הצטרפות לקהילה</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" class="arr"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
       <a class="btn2 mag" id="listen" href="https://soundcloud.com/tranceil" target="_blank" rel="noopener"><span class="play"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#fff"/></svg></span><span data-t="cta2">האזנה לסטים</span></a>
     </div>
     <div class="stats reveal" id="stats">
@@ -789,7 +789,7 @@ footer a{text-decoration:none;transition:color .2s}footer a:hover{color:var(--or
   <div class="wrap">
     <div class="fg">
       <div><a class="logo" href="#top" style="padding:0"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#logoMark"/></svg><b>Trance IL</b></a><p class="note" style="margin-top:14px;max-width:34ch" data-t="fabout">הקהילה של הטראנס והמוזיקה האלקטרונית בישראל — מאז שנות התשעים.</p></div>
-      <div><h3 data-t="fs1">האתר</h3><ul><li><a href="#news" data-t="n1">חדשות</a></li><li></li><li><a href="#polls" data-t="n3">סקרים</a></li><li><a href="http://forum.tranceil.co.il/" data-t="forum">פורום</a></li></ul></div>
+      <div><h3 data-t="fs1">האתר</h3><ul><li><a href="news/" data-t="n1">חדשות</a></li><li></li><li><a href="polls/" data-t="n3">סקרים</a></li><li><a href="http://forum.tranceil.co.il/" data-t="forum">פורום</a></li></ul></div>
       <div><h3 data-t="fs2">מוזיקה</h3><ul><li><a href="https://soundcloud.com/tranceil">SoundCloud</a></li><li><a href="https://www.facebook.com/trance.il/events" data-t="fbev">אירועים בפייסבוק</a></li><li><a href="https://www.facebook.com/trance.il/photos_stream?tab=photos_albums" data-t="gal">גלריית תמונות</a></li></ul></div>
       <div><h3 data-t="fs3">קשר</h3><ul><li><a href="http://www.facebook.com/trance.il">Facebook</a></li><li><a href="#club" data-t="e7">מועדון החברים</a></li><li><a href="https://www.tranceil.co.il/contact" data-t="contact">צור קשר</a></li></ul></div>
     </div>
@@ -879,7 +879,7 @@ const faq=[
  {q:{he:'איך מעלים סקר?',en:'How do I post a poll?'},a:{he:'בחלק "סקרים" לוחצים "סקר חדש", כותבים שאלה ו־2 עד 6 אפשרויות, ואפשר לצרף תמונה.',en:'In “Polls” click “New poll”, write a question and 2 to 6 options, and optionally attach an image.'}}];
 const ARR='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" class="arr"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
 const drawExtra=()=>{
- $('featGrid').innerHTML=feats.map((f,i)=>`<a class="card fx lift stg tilt gb ${f.lg?'lg':''}" style="--i:${i}" href="${f.h}"><span class="fi2"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[f.i]}</svg></span><h3>${esc(L(f.t))}</h3><p>${esc(L(f.p))}</p><span class="go">${esc(t('open'))} ${ARR}</span></a>`).join('');
+ $('featGrid').innerHTML=feats.map((f,i)=>`<a class="card fx lift stg tilt gb ${f.lg?'lg':''}" style="--i:${i}" href="${window.__href?__href(f.h):f.h}"><span class="fi2"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[f.i]}</svg></span><h3>${esc(L(f.t))}</h3><p>${esc(L(f.p))}</p><span class="go">${esc(t('open'))} ${ARR}</span></a>`).join('');
  $('steps').innerHTML=steps.map((x,i)=>`<div class="step stg" style="--i:${i}"><i>${i+1}</i><div><b>${esc(L(x.t))}</b><p>${esc(L(x.p))}</p></div></div>`).join('');
  $('faqList').innerHTML=faq.map((x,i)=>`<div class="card qa stg" style="--i:${i}"><button type="button" aria-expanded="false" aria-controls="qa${i}"><span>${esc(L(x.q))}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div class="ans" id="qa${i}"><div><p>${esc(L(x.a))}</p></div></div></div>`).join('')};
 $('faqList').addEventListener('click',e=>{const b=e.target.closest('button[aria-expanded]');if(!b)return;const o=b.getAttribute('aria-expanded')==='true';$('faqList').querySelectorAll('button[aria-expanded=true]').forEach(x=>x.setAttribute('aria-expanded','false'));b.setAttribute('aria-expanded',!o)});
@@ -913,10 +913,10 @@ $('modeBtn').addEventListener('click',()=>{const r=document.documentElement;cons
 $('clubForm').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.target);toast(T[LANG].tClub(d.get('n')));e.target.reset()});
 
 const hdr=$('hdr'),prog=$('prog'),topb=$('toTop'),mbg=document.querySelector('.mbg'),mlogo=document.querySelector('.mlogo');
-const links=[...document.querySelectorAll('nav.main a')];const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const links=[...document.querySelectorAll('nav.main a')];const secs=links.map(a=>{const h=a.getAttribute('href');return h&&h[0]==='#'?document.querySelector(h):null});
 let tick=false;
 const onScroll=()=>{tick=false;const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${h>0?y/h:0})`;hdr.classList.toggle('sm',y>300);topb.classList.toggle('on',y>900);
- let cur=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<innerHeight*.4)cur=i});links.forEach((a,i)=>a.classList.toggle('on',i===cur))};
+ let cur=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<innerHeight*.4)cur=i});if(!document.documentElement.dataset.page)links.forEach((a,i)=>a.classList.toggle('on',i===cur))};
 addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(onScroll)}},{passive:true});
 topb.addEventListener('click',()=>scrollTo({top:0,behavior:RM?'auto':'smooth'}));
 const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add("shown");io.unobserve(en.target)}}),{threshold:.12,rootMargin:'0px 0px -40px'});
@@ -1825,6 +1825,14 @@ form.card.adm-f{padding:16px}
 .auth .chk input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#FF8533}
 .auth .chk a,#evForm .note a{color:var(--orgt);font-weight:600}
 
+/* ---------- one page per topic ---------- */
+html[data-page]:not([data-page=home]) main>.wrap:first-child,html[data-page]:not([data-page=home]) main>.wvw,html[data-page]:not([data-page=home]) main>section{display:none}
+html[data-page=news] main>#news,html[data-page=polls] main>#polls,html[data-page=community] main>#community,html[data-page=magazine] main>#magazine,html[data-page=history] main>#history,html[data-page=events] main>#events{display:block}
+html[data-page=home] main>:is(#news,#polls,#community,#magazine,#history,#events,.wvw){display:none}
+html[data-page]:not([data-page=home]) main>section{min-height:60vh}
+.sec h1.eye{margin-top:0;letter-spacing:normal;line-height:1.4}
+main#top:focus{outline:none}
+
 /* ---------- accessibility settings (classes on <html>, set before first paint) ---------- */
 html.a-fs1 body{zoom:1.15}
 html.a-fs2 body{zoom:1.3}
@@ -1878,9 +1886,9 @@ html.a-hc :focus-visible{outline:3px solid #FFD23F!important;outline-offset:3px}
 </style>
 <nav id="tab" aria-label="ניווט מהיר">
   <a href="#top" data-s="top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span data-u="tb_home"></span></a>
-  <a href="#news" data-s="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span data-u="tb_news"></span></a>
-  <a href="#polls" data-s="polls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-7"/></svg><span data-u="tb_polls"></span></a>
-  <a href="#community" data-s="community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M2.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5M15.5 14c3 0 6 2 6 5.5"/></svg><span data-u="tb_com"></span></a>
+  <a href="news/" data-s="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span data-u="tb_news"></span></a>
+  <a href="polls/" data-s="polls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-7"/></svg><span data-u="tb_polls"></span></a>
+  <a href="community/" data-s="community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M2.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5M15.5 14c3 0 6 2 6 5.5"/></svg><span data-u="tb_com"></span></a>
   <button type="button" id="tabMore" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span data-u="tb_more"></span></button>
 </nav>
 <div id="pl" role="region" hidden>
@@ -1938,8 +1946,15 @@ TIL.u=u;TIL.share=o=>share(o);
 const base=()=>location.origin+location.pathname;
 const share=async({title,url})=>{if(navigator.share){try{await navigator.share({title,url})}catch{}return}
  try{await navigator.clipboard.writeText(url);toast(u('copied'))}catch{const i=document.createElement('input');i.value=url;document.body.append(i);i.select();try{document.execCommand('copy');toast(u('copied'))}catch{}i.remove()}};
-const go=h=>{const e=q(h);e&&e.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
-const flash=el=>{if(!el)return;el.scrollIntoView({block:'center',inline:'center',behavior:RM?'auto':'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)};
+/* pages: each topic has its own URL; the home page keeps the hero, overview, FAQ and club */
+const PG=document.documentElement.dataset.page||'',ROOT=document.documentElement.dataset.root||'',PAGES=['news','polls','community','magazine','history','events'],HOMEIDS=['top','features','faq','club'];
+const pageOf=id=>PAGES.includes(id)?id:'home';
+const idOf=h=>{h=String(h||'').replace(/^(\.\.\/)+/,'').replace(/^\.\//,'');if(h[0]==='#')return h.slice(1);const p=h.split('/')[0];return p||'top'};
+const go=h=>{const id=idOf(h);if(PG&&pageOf(id)!==PG&&(PAGES.includes(id)||HOMEIDS.includes(id))){location.href=ROOT+(PAGES.includes(id)?id+'/':(id==='top'?'./':'#'+id));return}
+ if(id==='top'){scrollTo({top:0,behavior:RM?'auto':'smooth'});return}const e=$(id);e&&e.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
+TIL.go=go;
+const flash=el=>{if(!el)return;{const sec=el.closest('main>section');if(PG&&sec&&sec.id&&pageOf(sec.id)!==PG){try{sessionStorage.setItem('til-find',JSON.stringify({s:sec.id,t:el.textContent.trim().slice(0,60)}))}catch{}go('#'+sec.id);return}}el.scrollIntoView({block:'center',inline:'center',behavior:RM?'auto':'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)};
+addEventListener('load',()=>setTimeout(()=>{let f=null;try{f=JSON.parse(sessionStorage.getItem('til-find')||'null');sessionStorage.removeItem('til-find')}catch{}if(!f||!PG||pageOf(f.s)!==PG)return;const el=qa(`#${f.s} .card, #${f.s} li`).find(x=>x.textContent.trim().startsWith(f.t));el&&flash(el)},450));
 const I={sec:'<path d="M4 6h16M4 12h16M4 18h10"/>',news:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',mag:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/>',hist:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',ev:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',faq:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',poll:'<path d="M6 20V11M12 20V4M18 20v-7"/>',mem:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>',play:'<path d="M8 5l12 7-12 7z"/>',msg:'<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4z"/>',story:'<circle cx="12" cy="12" r="8.5" stroke-dasharray="4 3"/><path d="M12 8v8M8 12h8"/>',inst:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>',out:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h9"/>',share:'<path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',note:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 
@@ -1977,7 +1992,7 @@ const stage=$('stage');
 const nav=$('nav'),nvi=document.createElement('span');nvi.className='nvi';nvi.setAttribute('aria-hidden','true');nav.prepend(nvi);
 const tabEls=qa('#tab [data-s]');
 const sync=()=>{const a=q('a.on',nav);if(!a||innerWidth<=1020)nvi.style.opacity=0;else{nvi.style.opacity=1;nvi.style.left=a.offsetLeft+'px';nvi.style.width=a.offsetWidth+'px'}
- if(innerWidth<=760){let cur='top';for(const s of ['news','polls','community']){const e=$(s);if(e&&e.getBoundingClientRect().top<innerHeight*.45)cur=s}const m=$('magazine');const more=m&&m.getBoundingClientRect().top<innerHeight*.45;
+ if(innerWidth<=760){let cur='top',more=false;if(PG){if(PG==='home')cur='top';else if(['news','polls','community'].includes(PG))cur=PG;else more=true}else{for(const s of ['news','polls','community']){const e=$(s);if(e&&e.getBoundingClientRect().top<innerHeight*.45)cur=s}const m=$('magazine');more=m&&m.getBoundingClientRect().top<innerHeight*.45}
   tabEls.forEach(e=>{const on=!more&&e.dataset.s===cur;e.classList.toggle('on',on);on?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current')});$('tabMore').classList.toggle('on',!!more)}
  if(!RM&&scrollY<900)stage.style.setProperty('--sy',(scrollY*.1).toFixed(1))};
 {let tk=false;addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(()=>{tk=false;sync()})}},{passive:true});addEventListener('resize',sync)}
@@ -2043,7 +2058,7 @@ document.addEventListener('keydown',e=>{const typing=/^(INPUT|TEXTAREA|SELECT)$/
 
 /* ---------- mobile "more" sheet ---------- */
 let dp=null;
-const openMore=()=>{const links=[['#magazine','mag'],['#history','hist'],['#events','ev'],['#faq','faq'],['#club','mem']].map(([h,i])=>{const a=q(`nav.main a[href="${h}"]`),t=a?a.textContent:(q(h+' h2')?.textContent||'');return t?`<a href="${h}">${ico(i)}<span>${esc(t)}</span></a>`:''}).join('');
+const openMore=()=>{const links=[['#magazine','mag'],['#history','hist'],['#events','ev'],['#faq','faq'],['#club','mem']].map(([h,i])=>{const a=qa('nav.main a').find(x=>idOf(x.getAttribute('href'))===h.slice(1)),t=a?a.textContent:(q(h+' :is(h1,h2)')?.textContent||'');return t?`<a href="${h}">${ico(i)}<span>${esc(t)}</span></a>`:''}).join('');
  const lang=TIL.lang(),dark=document.documentElement.dataset.mode!=='light';
  const el=Dlg.open(`<div class="mrs">${links}<button class="row" type="button" data-a="player">${ico('note')}<span>${esc(u('mPlayer'))}</span></button>${A?(sessNow()?`<button class="row" type="button" data-a="logout">${ico('out')}<span>${esc(u('logout'))}</span></button>`:`<button class="row" type="button" data-a="auth">${ico('mem')}<span>${esc(u('authCta'))}</span></button>`):''}${dp?`<button class="row" type="button" data-a="install">${ico('inst')}<span>${esc(u('install'))}</span></button>`:''}
   <h3>${esc(u('mLang'))}</h3><div class="seg2" role="group" aria-label="${esc(u('mLang'))}"><button type="button" data-lang="he" aria-pressed="${lang==='he'}">עברית</button><button type="button" data-lang="en" aria-pressed="${lang==='en'}">English</button></div>
@@ -2058,7 +2073,7 @@ const openMore=()=>{const links=[['#magazine','mag'],['#history','hist'],['#even
   if(b.dataset.a==='logout'){Dlg.close(el);doLogout()}});
  q('a,button',el)?.focus()};
 $('tabMore').addEventListener('click',openMore);
-$('tab').addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;e.preventDefault();a.dataset.s==='top'?scrollTo({top:0,behavior:RM?'auto':'smooth'}):go(a.getAttribute('href'))});
+$('tab').addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;e.preventDefault();go(a.dataset.s==='top'?'#top':a.getAttribute('href'))});
 
 /* ---------- polls: like burst, share, deep link ---------- */
 const burst=b=>{if(RM)return;b.classList.add('pop');const s=document.createElement('span');s.className='bst';const CC=['#F53283','#FF505D','#FF8533','#FFB347'];let h='';for(let i=0;i<8;i++){const a=i/8*6.2832,r=26+Math.random()*10;h+=`<i style="--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r)}px;--c:${CC[i%4]}"></i>`}s.innerHTML=h;b.append(s);setTimeout(()=>{s.remove();b.classList.remove('pop')},700)};
@@ -2156,7 +2171,7 @@ $('listen')?.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey)return;if(Play
 const installApp=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch{}dp=null;syncInstall()};
 const syncInstall=()=>{let b=$('pwa');if(!b){const f=q('footer .wrap')||q('footer');if(!f)return;b=document.createElement('button');b.id='pwa';b.type='button';b.className='btn2';b.style.marginTop='16px';b.addEventListener('click',installApp);f.append(b)}b.hidden=!dp;b.innerHTML=ico('inst').replace('<svg','<svg width="18" height="18"')+`<span>${esc(u('install'))}</span>`};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;syncInstall()});addEventListener('appinstalled',()=>{dp=null;syncInstall()});
-if('serviceWorker'in navigator&&location.protocol==='https:'&&/(^|\.)github\.io$|(^|\.)tranceil\.co\.il$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker'in navigator&&location.protocol==='https:'&&/(^|\.)github\.io$|(^|\.)tranceil\.co\.il$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register(ROOT+'sw.js').catch(()=>{}));
 
 /* ---------- accounts: email + password (local mode, no server) ---------- */
 const A=typeof claude!=='undefined'&&claude.local?claude.auth:null;
@@ -2368,7 +2383,7 @@ const open=async()=>{if(!X.admin||dlg)return;if(claude.local)accts=await claude.
    else if(a==='c-hide'){const k=row.dataset.key,h=new Set(X.content.hide||[]);h.has(k)?h.delete(k):h.add(k);X.content.hide=[...h];await saveContent()}
    else if(a==='t-reset')arm(b,async()=>{await X.db.doc('site/theme').delete();toast(m('saved'))});
    else if(a==='f-copy'){await navigator.clipboard.writeText(fileJSON());toast(m('copied'))}
-   else if(a==='f-dl'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([fileJSON()],{type:'application/json'}));l.download='content.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),4000)}}catch{toast(m('fail'))}});
+   else if(a==='f-dl'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([fileJSON()],{type:'application/json'}));l.download=(document.documentElement.dataset.root||'')+'content.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),4000)}}catch{toast(m('fail'))}});
  dlg.addEventListener('change',async e=>{const t=e.target;try{if(t.dataset.a==='mod')await X.db.doc('site/cfg').set({...X.cfg,modPosts:t.checked});
   else if(t.dataset.a==='f-imp'){const f=t.files[0];if(!f)return;let j;try{j=JSON.parse(await f.text())}catch{toast(m('impBad'));return}if(!j||typeof j!=='object'||(!j.content&&!j.theme)){toast(m('impBad'));return}if(j.content)await X.db.doc('site/content').set(j.content);if(j.theme)await saveTheme(j.theme);toast(m('impOk'))}}catch{toast(m('fail'))}});
  dlg.addEventListener('input',e=>{const f=e.target.closest('#tForm');if(f)applyTheme(themeFrom(f))});
@@ -2382,7 +2397,7 @@ const rerender=()=>{renderFeed();draw()};
 let comKey='';TIL.on('com',()=>{const c=C(),k=c?c.S.profiles.size+':'+(c.me()?1:0):'';if(k!==comKey){comKey=k;renderFeed()}});TIL.on('polls',()=>{qa('#pollList .pc').forEach(c=>c.classList.toggle('blkd',TIL.blk.has(c.dataset.id)));if(dlg&&tab==='polls')draw()});
 
 /* ---------- boot ---------- */
-(async()=>{let file={};if(location.protocol!=='file:')try{const r=await fetch('content.json',{cache:'no-cache'});if(r.ok)file=await r.json()}catch{}
+(async()=>{let file={};if(location.protocol!=='file:')try{const r=await fetch((document.documentElement.dataset.root||'')+'content.json',{cache:'no-cache'});if(r.ok)file=await r.json()}catch{}
  const fromFile=()=>{X.content={news:[],mag:[],tours:[],hide:[],...(file.content||{})};X.theme=file.theme||{};if(file.cfg)X.cfg={modPosts:true,...file.cfg}};fromFile();
  if(file.content||file.theme||evx.length){applyContent();applyTheme()}
  TIL.evReload();
@@ -2422,7 +2437,7 @@ const S={
   lA:'Accessibility statement',lP:'Privacy & cookies policy',lT:'Terms of use',lC:'Privacy settings',legal:'Legal information',news:'News list'}};
 const t=k=>(S[he()?'he':'en'])[k];
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const PAGE={a:'accessibility/',p:'privacy/',t:'terms/'},base=location.protocol==='file:'?'':'./';
+const PAGE={a:'accessibility/',p:'privacy/',t:'terms/'},base=document.documentElement.dataset.root||'';
 const SVG=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const IC={a11y:'<circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5M12 14.5l-3.5 6M12 14.5l3.5 6"/>',hc:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',still:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',links:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',font:'<path d="M5 19l6-14 6 14M7.5 14h7"/>',space:'<path d="M4 6h16M4 12h16M4 18h16"/>',reset:'<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/>'};
 
