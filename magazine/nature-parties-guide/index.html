@@ -1068,10 +1068,10 @@ const normPhone=v=>{let p=String(v||'').replace(/[\s\-().]/g,'');if(/^(\+|00)?97
 const accPath=e=>'__auth/'+encodeURIComponent(e);
 let sess=null;try{sess=JSON.parse(localStorage.getItem(SKEY)||'null')}catch{}
 const setSession=s=>{sess=s;try{s?localStorage.setItem(SKEY,JSON.stringify(s)):localStorage.removeItem(SKEY)}catch{}bc&&bc.postMessage({k:'session'})};
-const ADMIN={"user": "rafi", "name": "Rafi", "salt": "9ttueKmqk7tbva6e1ffjug==", "hash": "zACK0350KnMBqiVag7sYcuMurWPiRNeo8E5J7NL9vnw=", "it": 600000},AUID='admin_'+ADMIN.user,APPR="https://script.google.com/macros/s/AKfycbzgKckb-PjnYtoUg1UC1AOaCS9M6RyQPJSEIsdDLD44jU2gaX2ncndmRpjOZpW1TG1T_Q/exec"; /* APPR: URL of the sign-up approval service; '' = sign-ups need no approval */
+const ADMINS=[].concat([{"user": "rafi", "name": "Rafi", "salt": "9ttueKmqk7tbva6e1ffjug==", "hash": "zACK0350KnMBqiVag7sYcuMurWPiRNeo8E5J7NL9vnw=", "it": 600000}, {"user": "tomer", "name": "Tomer", "salt": "03vrLtT8ltuJ3LYhEgH0nA==", "hash": "DrcFBuqpaiYrcQrm5+JHdjZSV/WicDz/Hqm2bm9ylz0=", "it": 600000}]),AUIDS=ADMINS.map(a=>'admin_'+a.user),AUID=AUIDS[0],APPR="https://script.google.com/macros/s/AKfycbzgKckb-PjnYtoUg1UC1AOaCS9M6RyQPJSEIsdDLD44jU2gaX2ncndmRpjOZpW1TG1T_Q/exec"; /* APPR: URL of the sign-up approval service; '' = sign-ups need no approval */
 const accounts=()=>[...docs].filter(([k])=>k.startsWith('__auth/')).map(([k,v])=>({email:decodeURIComponent(k.slice(7)),...v}));
 /* admins: the built-in admin user, and accounts the admin promoted */
-const roleOf=uid=>{if(uid===AUID)return'admin';const a=accounts().find(x=>x.uid===uid);return a?(a.role==='admin'?'admin':'user'):null};
+const roleOf=uid=>{if(AUIDS.includes(uid))return'admin';const a=accounts().find(x=>x.uid===uid);return a?(a.role==='admin'?'admin':'user'):null};
 const needAdmin=()=>{if(!sess||roleOf(sess.uid)!=='admin')throw Object.assign(new Error('forbidden'),{code:'forbidden'})};
 const myAcc=()=>sess?accounts().find(a=>a.uid===sess.uid):null;
 const patchAcc=async o=>{const a=myAcc();if(!a)return;const{email,...rest}=a;await setDoc(accPath(email),{...rest,...o})};
@@ -1079,17 +1079,17 @@ const timed=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Erro
 const askApproval=async()=>{const a=myAcc();if(!APPR||!a)return;try{const r=await timed(fetch(APPR,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'register',email:a.email,phone:a.phone||''})}).then(x=>x.json()),9000);if(r&&r.ok)await patchAcc({rid:r.id,appr:r.s==='ok'?'ok':r.s==='rej'?'rej':'pending'});else if(r&&(r.e==='phone'||r.e==='phoneUsed'))return r.e}catch{}return null};
 let fresh=false;
 const checkApproval=async()=>{const a=myAcc();if(!APPR||!a||!a.appr||a.appr==='ok')return;if(!a.rid){await askApproval();return}try{const r=await timed(fetch(APPR+'?a=status&id='+encodeURIComponent(a.rid)).then(x=>x.json()),7000);if(r&&r.ok&&r.s!==a.appr&&['ok','rej','pending'].includes(r.s)){await patchAcc({appr:r.s});fresh=r.s==='ok'}}catch{}};
-const approved=()=>{if(!sess)return false;if(sess.uid===AUID)return true;const a=myAcc();return!!a&&(!a.appr||a.appr==='ok')};
+const approved=()=>{if(!sess)return false;if(AUIDS.includes(sess.uid))return true;const a=myAcc();return!!a&&(!a.appr||a.appr==='ok')};
 const auth={
  approval:!!APPR,approvalUrl:APPR,normPhone,
  session:()=>{if(!sess)return null;const a=myAcc();return{...sess,role:roleOf(sess.uid),appr:a&&a.appr||'ok',fresh}},
  admin:{async list(){await ready;needAdmin();return accounts().map(a=>({uid:a.uid,email:a.email,phone:a.phone||'',at:a.at,role:roleOf(a.uid)}))},
   async setRole(uid,role){await ready;needAdmin();const a=accounts().find(x=>x.uid===uid);if(!a)return;const{email,...rest}=a;await setDoc(accPath(email),{...rest,role})},
   async remove(uid){await ready;needAdmin();if(uid===sess.uid)throw Object.assign(new Error('self'),{code:'self'});const a=accounts().find(x=>x.uid===uid);if(a)await setDoc(accPath(a.email),undefined)}},
- async register(email,pw,phone){await ready;email=normEmail(email);if(email===ADMIN.user)throw Object.assign(new Error('exists'),{code:'exists'});const ph=normPhone(phone);if(!ph)throw Object.assign(new Error('phone'),{code:'phone'});if(accounts().some(a=>a.phone===ph))throw Object.assign(new Error('phoneUsed'),{code:'phoneUsed'});if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))throw Object.assign(new Error('email'),{code:'email'});if(String(pw).length<8)throw Object.assign(new Error('weak'),{code:'weak'});
+ async register(email,pw,phone){await ready;email=normEmail(email);if(ADMINS.some(x=>x.user===email))throw Object.assign(new Error('exists'),{code:'exists'});const ph=normPhone(phone);if(!ph)throw Object.assign(new Error('phone'),{code:'phone'});if(accounts().some(a=>a.phone===ph))throw Object.assign(new Error('phoneUsed'),{code:'phoneUsed'});if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))throw Object.assign(new Error('email'),{code:'email'});if(String(pw).length<8)throw Object.assign(new Error('weak'),{code:'weak'});
   if(docs.has(accPath(email)))throw Object.assign(new Error('exists'),{code:'exists'});const salt=crypto.getRandomValues(new Uint8Array(16)),uid='u_'+rid(16);
   await setDoc(accPath(email),{uid,salt:b64(salt),hash:await derive(pw,salt,ITER),it:ITER,at:Date.now(),phone:ph,...(APPR?{appr:'pending'}:{})});setSession({uid,email});if(APPR){const bad=await askApproval();if(bad){await setDoc(accPath(email),undefined);setSession(null);throw Object.assign(new Error(bad),{code:bad})}}return{uid,email}},
- async login(email,pw){await ready;email=normEmail(email);if(email===ADMIN.user){const h=await derive(pw,unb64(ADMIN.salt),ADMIN.it);if(!same(h,ADMIN.hash))throw Object.assign(new Error('bad'),{code:'bad'});setSession({uid:AUID,email:ADMIN.name});return{uid:AUID,email:ADMIN.name}}const a=docs.get(accPath(email));const salt=a?unb64(a.salt):new Uint8Array(16),h=await derive(pw,salt,a?a.it:ITER);
+ async login(email,pw){await ready;email=normEmail(email);const ADM=ADMINS.find(x=>x.user===email);if(ADM){const h=await derive(pw,unb64(ADM.salt),ADM.it);if(!same(h,ADM.hash))throw Object.assign(new Error('bad'),{code:'bad'});const uid='admin_'+ADM.user;setSession({uid,email:ADM.name});return{uid,email:ADM.name}}const a=docs.get(accPath(email));const salt=a?unb64(a.salt):new Uint8Array(16),h=await derive(pw,salt,a?a.it:ITER);
   if(!a||!same(h,a.hash))throw Object.assign(new Error('bad'),{code:'bad'});setSession({uid:a.uid,email});return{uid:a.uid,email}},
  logout(){setSession(null)}};
 const user={id:async()=>(await ready,sess?sess.uid:null),isOwner:async()=>(await ready,!!sess&&roleOf(sess.uid)==='admin'),can:async()=>(await ready2,approved()),canEdit:async()=>!!sess,profiles:async ids=>Object.fromEntries((ids||[]).map(i=>[i,{name:''}]))};
@@ -2273,7 +2273,7 @@ const openAuth=(mode='login')=>{if(!A||authDlg)return;closePops();let email='';
  authDlg=Dlg.open('<form class="auth" novalidate></form>',{label:u('authCta'),onClose:()=>{authDlg=null}});const f=q('form',authDlg);
  const draw=()=>{const reg=mode==='reg';f.innerHTML=`<div class="seg" role="group"><button type="button" data-m="login" aria-pressed="${!reg}">${esc(u('login'))}</button><button type="button" data-m="reg" aria-pressed="${reg}">${esc(u('register'))}</button></div>
   <label class="fld"><span>${esc(u(reg?'email':'emailOrUser'))}</span><input class="in" name="email" type="${reg?'email':'text'}" autocomplete="${reg?'email':'username'}" autocapitalize="none" spellcheck="false" dir="ltr" required value="${esc(email)}"></label>
-  <label class="fld"><span>${esc(u('pw'))}</span><input class="in" name="pw" type="password" dir="ltr" autocomplete="${reg?'new-password':'current-password'}" minlength="8" required>${reg?`<small class="hint">${esc(u('pwHint'))}</small>`:''}</label>
+  <label class="fld"><span>${esc(u('pw'))}</span><input class="in" name="pw" type="password" dir="ltr" autocomplete="${reg?'new-password':'current-password'}"${reg?' minlength="8"':''} required>${reg?`<small class="hint">${esc(u('pwHint'))}</small>`:''}</label>
   ${reg?`<label class="fld"><span>${esc(u('phone'))}</span><input class="in num" name="phone" type="tel" dir="ltr" autocomplete="tel" inputmode="tel" placeholder="05X-XXXXXXX" maxlength="20" required><small class="hint">${esc(u('phoneHint'))}</small></label>`:''}
   ${reg?`<label class="fld"><span>${esc(u('pw2'))}</span><input class="in" name="pw2" type="password" dir="ltr" autocomplete="new-password" minlength="8" required></label>`:''}
   ${reg?`<label class="chk"><input type="checkbox" name="terms" required><span>${u('terms')}</span></label>`:''}
@@ -2281,7 +2281,7 @@ const openAuth=(mode='login')=>{if(!A||authDlg)return;closePops();let email='';
   (email?f.pw:f.email).focus()};
  f.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;email=f.email.value;mode=b.dataset.m;draw()});
  f.addEventListener('submit',async e=>{e.preventDefault();const err=q('.err',f),btn=q('button[type=submit]',f),fail=k=>{err.textContent=u(k);err.hidden=false};err.hidden=true;
-  const em=f.email.value.trim(),pw=f.pw.value;if(mode==='reg'?!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em):!em){fail(mode==='reg'?'eEmail':'eBad');f.email.focus();return}if(pw.length<8){fail(mode==='reg'?'ePw':'eBad');f.pw.focus();return}
+  const em=f.email.value.trim(),pw=f.pw.value;if(mode==='reg'?!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em):!em){fail(mode==='reg'?'eEmail':'eBad');f.email.focus();return}if(mode==='reg'?pw.length<8:!pw){fail(mode==='reg'?'ePw':'eBad');f.pw.focus();return}
   if(mode==='reg'&&pw!==f.pw2.value){fail('ePw2');f.pw2.focus();return}
   if(mode==='reg'&&!A.normPhone(f.phone.value)){fail('ePhone');f.phone.focus();return}
   if(mode==='reg'&&!f.terms.checked){fail('eTerms');f.terms.focus();return}
