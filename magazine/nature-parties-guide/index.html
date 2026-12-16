@@ -1899,6 +1899,16 @@ html[lang=he] .post [data-l=en],html[lang=en] .post [data-l=he]{display:none}
 .more-art li b{font-size:17px}
 .post.rd{max-width:680px}.post.rd .rd-t{font-size:clamp(26px,3.4vw,36px);margin:0 0 12px}.post.rd p{font-size:17px;line-height:1.8}
 
+/* ---------- layout settings ---------- */
+.lay-off{display:none!important}
+.lay-list{display:grid;gap:10px;margin-bottom:8px}
+.lay-r{display:grid;grid-template-columns:auto minmax(120px,1fr) 1fr 1fr;gap:10px 14px;align-items:end;padding:12px 14px;border:1px solid var(--line2);border-radius:16px;background:var(--field)}
+.lay-mv{display:flex;gap:6px;align-self:center}.lay-mv .sbtn{min-width:40px;min-height:40px;padding:0;justify-content:center}
+.lay-on{display:flex;gap:10px;align-items:center;align-self:center;font-size:16px;cursor:pointer}
+.lay-on input,.lay-chk input{width:20px;height:20px;accent-color:#FF8533}
+.lay-chk label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+@media(max-width:700px){.lay-r{grid-template-columns:auto 1fr}.lay-r .fld{grid-column:1/-1}}
+
 /* ---------- accessibility settings (classes on <html>, set before first paint) ---------- */
 html.a-fs1 body{zoom:1.15}
 html.a-fs2 body{zoom:1.3}
@@ -2091,7 +2101,7 @@ const syncCom=()=>{const c=C();if(!c)return;if(after&&c.S.loaded){const a=after;
 const norm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0591-\u05C7\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
 const byText=(sel,txt)=>qa(sel).find(e=>e.textContent.trim()===txt);
 const buildIndex=()=>{const d=TIL.data,o=[];
- qa('nav.main a').forEach(a=>o.push({k:'sec',t:a.textContent,s:u('tSec'),go:()=>go(a.getAttribute('href'))}));
+ qa('nav.main a:not(.lay-off)').forEach(a=>o.push({k:'sec',t:a.textContent,s:u('tSec'),go:()=>go(a.getAttribute('href'))}));
  for(const id of ['faq','club']){const h=q(`#${id} h2`);h&&o.push({k:'sec',t:h.textContent,s:u('tSec'),go:()=>go('#'+id)})}
  o.push({k:'play',t:u('mPlayer'),s:'SoundCloud',go:()=>{Player.start()||window.open(Player.SRC,'_blank','noopener')}});
  d.news.forEach(n=>o.push({k:'news',t:L(n.t),b:L(n.p),s:u('tNews')+' · '+L(n.d),go:()=>{const i=$('q');if(i&&i.value){i.value='';i.dispatchEvent(new Event('input'))}const h=byText('#news h3',L(n.t));h?flash(h.closest('.card')||h):go('#news')}}));
@@ -2101,7 +2111,7 @@ const buildIndex=()=>{const d=TIL.data,o=[];
  d.faq.forEach(f=>o.push({k:'faq',t:L(f.q),b:L(f.a),s:u('tFaq'),go:()=>{const b=qa('#faqList button[aria-expanded]').find(e=>q('span',e)?.textContent===L(f.q));if(b){if(b.getAttribute('aria-expanded')!=='true')b.click();flash(b.closest('.card'))}else go('#faq')}}));
  if(TIL.polls)TIL.polls.st.polls.forEach(p=>o.push({k:'poll',t:p.q,b:(p.o||[]).join(' '),s:u('tPoll')+(p.demo?' · '+u('demo'):''),go:()=>TIL.polls.open(p.id)}));
  const c=C();if(c)c.S.profiles.forEach((p,id)=>o.push({k:'mem',t:c.nm(p),b:(p.genres||[]).join(' '),s:u('tMem')+(p.demo?' · '+u('demo'):''),go:()=>c.openProfile(id)}));
- return o.map(x=>({...x,T:norm(x.t),B:norm(x.b)}))};
+ return o.filter(x=>!(TIL.lay&&TIL.lay.off(x))).map(x=>({...x,T:norm(x.t),B:norm(x.b)}))};
 let sr=null;
 const openSearch=()=>{if(sr)return;closePops();const idx=buildIndex();let res=[],sel=0;
  sr=Dlg.open(`<label class="cmd-in">${ico('sec').replace(I.sec,'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>')}<input id="srIn" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="true" aria-controls="srL" aria-label="${esc(u('search'))}" placeholder="${esc(u('srPh'))}"><kbd>Esc</kbd></label><div class="cmd-l" id="srL" role="listbox" aria-label="${esc(u('search'))}"></div><div class="cmd-f"><span>${esc(u('srNav'))}</span><span>${esc(u('srGo'))}</span><span>${esc(u('srEsc'))}</span></div>`,{top:true,tall:true,label:u('search'),onClose:()=>{sr=null}});
@@ -2124,7 +2134,7 @@ document.addEventListener('keydown',e=>{const typing=/^(INPUT|TEXTAREA|SELECT)$/
 
 /* ---------- mobile "more" sheet ---------- */
 let dp=null;
-const openMore=()=>{const links=[['#magazine','mag'],['#history','hist'],['#events','ev'],['#faq','faq'],['#club','mem']].map(([h,i])=>{const a=qa('nav.main a').find(x=>idOf(x.getAttribute('href'))===h.slice(1)),t=a?a.textContent:(q(h+' :is(h1,h2)')?.textContent||'');return t?`<a href="${h}">${ico(i)}<span>${esc(t)}</span></a>`:''}).join('');
+const openMore=()=>{const links=[['#magazine','mag'],['#history','hist'],['#events','ev'],['#faq','faq'],['#club','mem']].filter(([h])=>{const id=h.slice(1),L=TIL.lay;if(!L)return true;if(['magazine','history','events'].includes(id))return!L.secOff(id);return!q(`main #${id}.lay-off`)}).map(([h,i])=>{const a=qa('nav.main a').find(x=>idOf(x.getAttribute('href'))===h.slice(1)),t=a?a.textContent:(q(h+' :is(h1,h2)')?.textContent||'');return t?`<a href="${h}">${ico(i)}<span>${esc(t)}</span></a>`:''}).join('');
  const lang=TIL.lang(),dark=document.documentElement.dataset.mode!=='light';
  const el=Dlg.open(`<div class="mrs">${links}<button class="row" type="button" data-a="player">${ico('note')}<span>${esc(u('mPlayer'))}</span></button>${A?(sessNow()?`<button class="row" type="button" data-a="logout">${ico('out')}<span>${esc(u('logout'))}</span></button>`:`<button class="row" type="button" data-a="auth">${ico('mem')}<span>${esc(u('authCta'))}</span></button>`):''}${dp?`<button class="row" type="button" data-a="install">${ico('inst')}<span>${esc(u('install'))}</span></button>`:''}
   <h3>${esc(u('mLang'))}</h3><div class="seg2" role="group" aria-label="${esc(u('mLang'))}"><button type="button" data-lang="he" aria-pressed="${lang==='he'}">עברית</button><button type="button" data-lang="en" aria-pressed="${lang==='en'}">English</button></div>
@@ -2347,7 +2357,7 @@ he:{feed:'פיד הקהילה',fPh:'מה קורה ברחבה?',fImg:'תמונה'
  modOn:'פוסטים חדשים דורשים אישור מנהל',pendOnly:'ממתינים',all:'הכול',approve:'אישור',reject:'דחייה',noPosts:'אין פוסטים להצגה.',ok:'מאושר',
  noUsers:'אין משתמשים רשומים.',sus:'השהיה',unsus:'ביטול השהיה',susd:'מושהה',admin:'מנהל',mkAdmin:'מינוי למנהל',rmAdmin:'הסרת ניהול',delUser:'מחיקת משתמש',you:'אתם',noProfile:'בלי פרופיל',delUserNote:'מחיקת משתמש מוחקת את הפרופיל, החברויות, הסטוריז, הפוסטים והסקרים שלו. תגובות והצבעות נשארות בלי שם.',
  noPolls:'אין סקרים.',block:'חסימה',unblock:'ביטול חסימה',blocked:'חסום',votes:'הצבעות',
- kNews:'חדשות',kMag:'מגזין',kEv:'אירועים',add:'הוספה',edit:'עריכה',save:'שמירה',cancel:'ביטול',title:'כותרת',text:'טקסט',kick:'תווית (למשל: מדריך)',sum:'תקציר (מופיע בכרטיס)',artBody:'הכתבה המלאה',artHint:'פסקאות מופרדות בשורה ריקה. שורה שמתחילה ב־## היא כותרת משנה.',artMiss:'הכתבה לא נמצאה.',place:'מקום',date:'תאריך',hide:'הסתרה',show:'הצגה',builtin:'תוכן מובנה',mine:'תוכן שהוספתם',hidden:'מוסתר',saved:'נשמר.',need:'חסרים שדות חובה.',
+ kNews:'חדשות',kMag:'מגזין',kEv:'אירועים',add:'הוספה',edit:'עריכה',save:'שמירה',cancel:'ביטול',title:'כותרת',text:'טקסט',tLayout:'מבנה ותפריט',laySecs:'מדורים בתפריט',laySecsN:'סמנו מה מוצג, שנו שם בתפריט, וסדרו בעזרת החיצים. שם ריק = השם הרגיל.',nameHe:'שם בעברית',nameEn:'שם באנגלית',up:'הזזה למעלה',down:'הזזה למטה',layHome:'עמוד הבית',layParts:'רכיבים',hb_hero:'פתיחה (כותרת וכפתורים)',hb_stats:'מספרי הקהילה',hb_mock:'הכרטיס הצף',hb_mq:'הפס הנע',hb_features:'מה יש באתר',hb_faq:'שאלות נפוצות',hb_club:'מועדון החברים',hb_player:'נגן הסטים',layNote:'השינויים מוצגים מיד לתצוגה מקדימה, ונשמרים רק בלחיצה על שמירה. כדי שכל הגולשים יראו אותם, ייצאו את הקובץ בלשונית פרסום.',layHiddenHere:'המדור הזה מוסתר. גולשים שייכנסו אליו יועברו לעמוד הבית.',kick:'תווית (למשל: מדריך)',sum:'תקציר (מופיע בכרטיס)',artBody:'הכתבה המלאה',artHint:'פסקאות מופרדות בשורה ריקה. שורה שמתחילה ב־## היא כותרת משנה.',artMiss:'הכתבה לא נמצאה.',place:'מקום',date:'תאריך',hide:'הסתרה',show:'הצגה',builtin:'תוכן מובנה',mine:'תוכן שהוספתם',hidden:'מוסתר',saved:'נשמר.',need:'חסרים שדות חובה.',
  c1:'צבע ראשון (ורוד)',c2:'צבע אמצעי (קורל)',c3:'צבע שלישי (כתום)',rad:'עיגול פינות',fx:'אפקטים ברקע (חלקיקים ואייקונים צפים)',dmode:'מצב ברירת מחדל',dark:'כהה',light:'בהיר',h1a:'כותרת ראשית, שורה 1',h1b:'כותרת ראשית, שורה 2',lede:'טקסט פתיחה',reset:'איפוס לעיצוב המקורי',heroT:'טקסטים בראש העמוד (עברית)',
  pubT:'פרסום לכל הגולשים',pubP:'האתר רץ בלי שרת, ולכן תוכן ועיצוב ששמרתם כאן מופיעים רק בדפדפן הזה. כדי שכל הגולשים יראו אותם, מורידים את הקובץ content.json ומעלים אותו למאגר ב-GitHub במקום הקובץ הקיים.',pubC:'כאן השינויים נשמרים בשרת ומופיעים מיד לכל מי שיש לו גישה לעמוד. את הקובץ צריך רק כדי לעדכן גם את האתר ב-GitHub.',dl:'הורדת content.json',copy:'העתקה',copied:'הועתק.',imp:'טעינת קובץ content.json',impOk:'הקובץ נטען ונשמר.',impBad:'הקובץ לא תקין.',pubUsers:'משתמשים, פוסטים וסקרים לא נכללים בקובץ: בלי שרת הם נשמרים בדפדפן של כל גולש.'},
 en:{feed:'Community feed',fPh:'What’s happening on the dancefloor?',fImg:'Image',fSend:'Post',fNeed:'Log in and create a profile to post.',fEmpty:'No posts yet. The first one can be yours.',fSent:'Your post was sent for admin approval.',fPub:'Post published.',pend:'Awaiting approval',rej:'Rejected',banned:'Your account is suspended. You can only view.',roAcc:'Your account is waiting for admin approval. Until then you can only view.',big:'Image too large (max 8MB).',fail:'That didn’t work. Try again.',noAdmin:'This account has no admin access.',del:'Delete',again:'Click again to confirm',like:'Like',
@@ -2355,7 +2365,7 @@ en:{feed:'Community feed',fPh:'What’s happening on the dancefloor?',fImg:'Imag
  modOn:'New posts need admin approval',pendOnly:'Pending',all:'All',approve:'Approve',reject:'Reject',noPosts:'No posts to show.',ok:'Approved',
  noUsers:'No registered users.',sus:'Suspend',unsus:'Unsuspend',susd:'Suspended',admin:'Admin',mkAdmin:'Make admin',rmAdmin:'Remove admin',delUser:'Delete user',you:'You',noProfile:'No profile',delUserNote:'Deleting a user removes their profile, friendships, stories, posts and polls. Comments and votes stay without a name.',
  noPolls:'No polls.',block:'Block',unblock:'Unblock',blocked:'Blocked',votes:'votes',
- kNews:'News',kMag:'Magazine',kEv:'Events',add:'Add',edit:'Edit',save:'Save',cancel:'Cancel',title:'Title',text:'Text',kick:'Label (e.g. Guide)',sum:'Summary (shown on the card)',artBody:'Full article',artHint:'Separate paragraphs with a blank line. A line starting with ## is a subheading.',artMiss:'Article not found.',place:'Place',date:'Date',hide:'Hide',show:'Show',builtin:'Built-in content',mine:'Content you added',hidden:'Hidden',saved:'Saved.',need:'Required fields are missing.',
+ kNews:'News',kMag:'Magazine',kEv:'Events',add:'Add',edit:'Edit',save:'Save',cancel:'Cancel',title:'Title',text:'Text',tLayout:'Layout & menu',laySecs:'Menu sections',laySecsN:'Choose what shows, rename it in the menu, and reorder with the arrows. Empty name = the default.',nameHe:'Hebrew name',nameEn:'English name',up:'Move up',down:'Move down',layHome:'Home page',layParts:'Parts',hb_hero:'Opening (headline and buttons)',hb_stats:'Community numbers',hb_mock:'Floating card',hb_mq:'Scrolling ticker',hb_features:'What’s on the site',hb_faq:'FAQ',hb_club:'Members’ club',hb_player:'Sets player',layNote:'Changes preview right away and are kept only when you save. For every visitor to see them, export the file in the Publish tab.',layHiddenHere:'This section is hidden. Visitors who open it are sent to the home page.',kick:'Label (e.g. Guide)',sum:'Summary (shown on the card)',artBody:'Full article',artHint:'Separate paragraphs with a blank line. A line starting with ## is a subheading.',artMiss:'Article not found.',place:'Place',date:'Date',hide:'Hide',show:'Show',builtin:'Built-in content',mine:'Content you added',hidden:'Hidden',saved:'Saved.',need:'Required fields are missing.',
  c1:'First colour (pink)',c2:'Middle colour (coral)',c3:'Third colour (orange)',rad:'Corner rounding',fx:'Background effects (particles and floating icons)',dmode:'Default mode',dark:'Dark',light:'Light',h1a:'Headline, line 1',h1b:'Headline, line 2',lede:'Intro text',reset:'Reset to the original design',heroT:'Hero texts (Hebrew)',
  pubT:'Publish to all visitors',pubP:'The site runs without a server, so content and design saved here show only in this browser. To show them to everyone, download content.json and upload it to the GitHub repository in place of the existing file.',pubC:'Here changes are saved on the server and show at once to everyone with access to this page. The file is only needed to update the GitHub site too.',dl:'Download content.json',copy:'Copy',copied:'Copied.',imp:'Load a content.json file',impOk:'File loaded and saved.',impBad:'That file isn’t valid.',pubUsers:'Users, posts and polls are not in the file: without a server they live in each visitor’s browser.'}};
 const m=(k,...a)=>{const v=(M[TIL.lang()]||M.he)[k]??M.he[k];return typeof v==='function'?v(...a):v};
@@ -2423,8 +2433,37 @@ $('fdList').addEventListener('click',async e=>{const u=e.target.closest('.fd-u')
 
 /* ---------- admin panel ---------- */
 let dlg=null,tab='posts',pf='pend',ck='news',editing=null,accts=[];
+/* ---------- layout: which topics show, their menu names and order, home blocks, player ---------- */
+const SECS=['news','polls','community','magazine','history','events'],NAVKEY={news:'n1',polls:'n3',community:'n7',magazine:'n4',history:'n5',events:'n6'};
+const HOMEB=[['hero','.hero'],['stats','#stats'],['mock','.mockw'],['mq','.mq'],['features','#features'],['faq','#faq'],['club','#club']];
+const layDef=()=>({sec:Object.fromEntries(SECS.map(s=>[s,{on:true,he:'',en:''}])),order:[...SECS],home:Object.fromEntries(HOMEB.map(([k])=>[k,true])),player:true});
+const layNorm=l=>{const d=layDef();l=l&&typeof l==='object'?l:{};for(const s of SECS)d.sec[s]={...d.sec[s],...((l.sec||{})[s]||{})};
+ const ord=(Array.isArray(l.order)?l.order:[]).filter(s=>SECS.includes(s));d.order=[...new Set([...ord,...SECS])];
+ for(const [k] of HOMEB)if(l.home&&k in l.home)d.home[k]=l.home[k]!==false;if('player' in l)d.player=l.player!==false;return d};
+X.layout=layDef();
+const PGNOW=document.documentElement.dataset.page||'',ROOTNOW=document.documentElement.dataset.root||'';
+const secOf=h=>{h=String(h||'').replace(/^(\.\.\/)+/,'').replace(/^\.\//,'');if(h[0]==='#')return h.slice(1);return h.split('/')[0]};
+const secName=(s,L=X.layout)=>{const c=L.sec[s]||{},v=(c[TIL.lang()]||'').trim();return v||TIL.t(NAVKEY[s])||s};
+let layWarned=false;
+const applyLayout=(L=X.layout)=>{const off=s=>L.sec[s]&&L.sec[s].on===false;
+ const nav=q('nav.main');if(nav){for(const s of L.order){const a=qa('a',nav).find(x=>secOf(x.getAttribute('href'))===s);if(a)nav.append(a)}}
+ qa('nav.main a, footer a, #tab a[data-s], #featGrid a').forEach(a=>{const s=a.dataset.s&&a.dataset.s!=='top'?a.dataset.s:secOf(a.getAttribute('href'));
+  const hide=(SECS.includes(s)&&off(s))||(s==='club'&&!L.home.club)||(s==='faq'&&!L.home.faq);const box=a.closest('#featGrid')?(a.closest('.card')||a):a;box.classList.toggle('lay-off',hide);
+  if(SECS.includes(s)&&(a.closest('nav.main')||(a.closest('footer')&&a.dataset.t)))a.textContent=secName(s,L);
+  if(SECS.includes(s)&&a.closest('#tab')){const sp=q('span',a);if(sp)sp.textContent=secName(s,L)}});
+ if(SECS.includes(PGNOW)){const h=q(`#${PGNOW} h1.eye`);if(h)h.textContent=secName(PGNOW,L)}
+ const home=document.documentElement.dataset.page!==undefined?PGNOW==='home'||!PGNOW:true;
+ for(const [k,sel] of HOMEB){const el=q('main '+sel)||q(sel);if(el)el.classList.toggle('lay-off',!L.home[k])}
+ qa('#pl, #listen, [data-listen]').forEach(el=>el.classList.toggle('lay-off',!L.player));
+ if(SECS.includes(PGNOW)&&off(PGNOW)){if(X.admin){if(!layWarned){layWarned=true;toast(m('layHiddenHere'))}}else location.replace(ROOTNOW||'./')}};
+TIL.lay={secOff:s=>X.layout.sec[s]&&X.layout.sec[s].on===false,player:()=>X.layout.player,
+ off:x=>{const L=X.layout,map={news:'news',poll:'polls',mag:'magazine',hist:'history',ev:'events',mem:'community'};if(map[x.k])return L.sec[map[x.k]].on===false;if(x.k==='play')return!L.player;if(x.k==='faq')return!L.home.faq;return false}};
+TIL.listeners.push(()=>applyLayout());
+const saveLayout=l=>X.db.doc('site/layout').set(l);
+const layFrom=f=>{const l=layDef();l.order=[...qa('[data-ls]',f)].map(r=>r.dataset.ls);for(const s of SECS){l.sec[s]={on:!!f['on_'+s].checked,he:f['he_'+s].value.trim().slice(0,30),en:f['en_'+s].value.trim().slice(0,30)}}
+ for(const [k] of HOMEB)l.home[k]=!!f['h_'+k].checked;l.player=!!f.player.checked;return l};
 const saveContent=()=>X.db.doc('site/content').set(X.content),saveTheme=th=>X.db.doc('site/theme').set(th);
-const fileJSON=()=>JSON.stringify({v:1,content:X.content,theme:X.theme,cfg:X.cfg},null,1);
+const fileJSON=()=>JSON.stringify({v:1,content:X.content,theme:X.theme,cfg:X.cfg,layout:X.layout},null,1);
 const chip=(k,t)=>`<span class="chip ${k}">${esc(t)}</span>`;
 const views={
  posts(){const list=X.posts.filter(p=>pf==='all'||state(p)==='pend');
@@ -2444,9 +2483,19 @@ const views={
   <div class="adm-g"><label class="fld"><span>${esc(m('rad'))}</span><select class="in" name="radius">${[16,20,24,32].map(v=>`<option value="${v}" ${(+th.radius||24)===v?'selected':''}>${v}px</option>`).join('')}</select></label><label class="fld"><span>${esc(m('dmode'))}</span><select class="in" name="mode"><option value="dark" ${th.mode!=='light'?'selected':''}>${esc(m('dark'))}</option><option value="light" ${th.mode==='light'?'selected':''}>${esc(m('light'))}</option></select></label></div>
   <label class="adm-sw"><input type="checkbox" name="fx" ${th.fx===false?'':'checked'}><span>${esc(m('fx'))}</span></label><h4>${esc(m('heroT'))}</h4>${['h1a','h1b','lede'].map(k=>`<label class="fld"><span>${esc(m(k))}</span><input class="in" name="${k}" maxlength="${k==='lede'?240:60}" value="${esc(th[k]||'')}"></label>`).join('')}
   <div class="aa"><button class="btn sm" type="submit">${esc(m('save'))}</button><button class="sbtn" type="button" data-a="t-reset">${esc(m('reset'))}</button></div></form>`},
+ layout(){const L=X.layout,he=TIL.lang()!=='en';
+  const rows=L.order.map((s,i)=>`<div class="lay-r" data-ls="${s}"><div class="lay-mv"><button type="button" class="sbtn" data-a="l-up" aria-label="${esc(m('up'))}: ${esc(secName(s,layDef()))}"${i?'':' disabled'}>↑</button><button type="button" class="sbtn" data-a="l-dn" aria-label="${esc(m('down'))}: ${esc(secName(s,layDef()))}"${i<L.order.length-1?'':' disabled'}>↓</button></div>
+   <label class="lay-on"><input type="checkbox" name="on_${s}"${L.sec[s].on!==false?' checked':''}><b>${esc(TIL.t(NAVKEY[s]))}</b></label>
+   <label class="fld"><span>${esc(m('nameHe'))}</span><input class="in" name="he_${s}" maxlength="30" placeholder="${esc(TIL.t(NAVKEY[s]))}" value="${esc(L.sec[s].he||'')}"></label>
+   <label class="fld"><span>${esc(m('nameEn'))}</span><input class="in" name="en_${s}" maxlength="30" dir="ltr" value="${esc(L.sec[s].en||'')}"></label></div>`).join('');
+  return`<form class="adm-f" id="lForm"><h4>${esc(m('laySecs'))}</h4><p class="note">${esc(m('laySecsN'))}</p><div class="lay-list">${rows}</div>
+  <h4>${esc(m('layHome'))}</h4><div class="adm-g lay-chk">${HOMEB.map(([k])=>`<label><input type="checkbox" name="h_${k}"${L.home[k]?' checked':''}> ${esc(m('hb_'+k))}</label>`).join('')}</div>
+  <h4>${esc(m('layParts'))}</h4><div class="adm-g lay-chk"><label><input type="checkbox" name="player"${L.player?' checked':''}> ${esc(m('hb_player'))}</label></div>
+  <p class="note">${esc(m('layNote'))}</p>
+  <div class="aa"><button class="btn sm" type="submit">${esc(m('save'))}</button><button class="sbtn" type="button" data-a="l-reset">${esc(m('reset'))}</button></div></form>`},
  pub(){return`<h4>${esc(m('pubT'))}</h4><p class="note">${esc(m(inClaude?'pubC':'pubP'))}</p><p class="note">${esc(m('pubUsers'))}</p><textarea class="in adm-j" readonly dir="ltr" rows="9">${esc(fileJSON())}</textarea><div class="aa">${inClaude?'':`<button type="button" class="btn sm" data-a="f-dl">${esc(m('dl'))}</button>`}<button type="button" class="sbtn" data-a="f-copy">${esc(m('copy'))}</button><label class="sbtn adm-up">${esc(m('imp'))}<input type="file" accept="application/json,.json" data-a="f-imp"></label></div>`}};
-const draw=()=>{if(!dlg)return;const body=q('.adm-b',dlg),keep=body.scrollTop,form=q('#cForm,#tForm',body);if(form&&form.contains(document.activeElement)&&tab!=='posts')return;
- q('.adm-t',dlg).innerHTML=[['posts','tPosts'],['users','tUsers'],['polls','tPolls'],['content','tContent'],['theme','tTheme'],['pub','tPub']].map(([k,l])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${tab===k}">${esc(m(l))}</button>`).join('');
+const draw=()=>{if(!dlg)return;const body=q('.adm-b',dlg),keep=body.scrollTop,form=q('#cForm,#tForm,#lForm',body);if(form&&form.contains(document.activeElement)&&tab!=='posts')return;
+ q('.adm-t',dlg).innerHTML=[['posts','tPosts'],['users','tUsers'],['polls','tPolls'],['content','tContent'],['theme','tTheme'],['layout','tLayout'],['pub','tPub']].map(([k,l])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${tab===k}">${esc(m(l))}</button>`).join('');
  body.innerHTML=views[tab]();body.scrollTop=keep};
 const themeFrom=f=>{const th={c1:f.c1.value,c2:f.c2.value,c3:f.c3.value,radius:+f.radius.value,mode:f.mode.value,fx:f.fx.checked};for(const k of ['h1a','h1b','lede'])if(f[k].value.trim())th[k]=f[k].value.trim();if(th.c1.toUpperCase()==='#F53283'&&th.c2.toUpperCase()==='#FF505D'&&th.c3.toUpperCase()==='#FF8533'){delete th.c1;delete th.c2;delete th.c3}return th};
 const delUser=async id=>{const db=X.db;for(const p of ['profiles/','edges/','st/','bans/'])try{await db.doc(p+id).delete()}catch{}
@@ -2455,7 +2504,7 @@ const delUser=async id=>{const db=X.db;for(const p of ['profiles/','edges/','st/
 const open=async()=>{if(!X.admin||dlg)return;if(claude.local)accts=await claude.auth.admin.list().catch(()=>[]);
  dlg=TIL.Dlg.open(`<div class="adm"><div class="adm-h"><h2>${esc(m('adm'))}</h2><button type="button" class="ib" data-a="close" aria-label="×"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="tabs adm-t" role="tablist"></div><div class="adm-b"></div></div>`,{tall:true,label:m('adm'),onClose:()=>{dlg=null;editing=null;applyTheme();if(location.hash==='#admin')history.replaceState(null,'',location.pathname)}});
  q('.bs',dlg).classList.add('wide');
- dlg.addEventListener('click',async e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;editing=null;applyTheme();draw();return}
+ dlg.addEventListener('click',async e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;editing=null;applyTheme();applyLayout();draw();return}
   const p=e.target.closest('[data-pf]');if(p){pf=p.dataset.pf;draw();return}const c=e.target.closest('[data-ck]');if(c){ck=c.dataset.ck;editing=null;draw();return}
   const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,row=b.closest('.arow'),id=row&&row.dataset.id,db=X.db;
   try{if(a==='close')TIL.Dlg.close(dlg);
@@ -2468,13 +2517,16 @@ const open=async()=>{if(!X.admin||dlg)return;if(claude.local)accts=await claude.
    else if(a==='c-del')arm(b,async()=>{X.content[ck]=(X.content[ck]||[]).filter(x=>x.id!==id);await saveContent()});
    else if(a==='c-hide'){const k=row.dataset.key,h=new Set(X.content.hide||[]);h.has(k)?h.delete(k):h.add(k);X.content.hide=[...h];await saveContent()}
    else if(a==='t-reset')arm(b,async()=>{await X.db.doc('site/theme').delete();toast(m('saved'))});
+   else if(a==='l-reset')arm(b,async()=>{await X.db.doc('site/layout').delete();X.layout=layDef();applyLayout();toast(m('saved'));draw()});
+   else if(a==='l-up'||a==='l-dn'){const r=b.closest('.lay-r'),sib=a==='l-up'?r.previousElementSibling:r.nextElementSibling;if(sib){a==='l-up'?sib.before(r):sib.after(r);const f=r.closest('form');qa('.lay-r',f).forEach((x,i,all)=>{q('[data-a=l-up]',x).disabled=i===0;q('[data-a=l-dn]',x).disabled=i===all.length-1});applyLayout(layFrom(f));q(`[data-a=${a}]`,r).disabled?q('[data-a]:not([disabled])',r)?.focus():b.focus()}}
    else if(a==='f-copy'){await navigator.clipboard.writeText(fileJSON());toast(m('copied'))}
    else if(a==='f-dl'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([fileJSON()],{type:'application/json'}));l.download=(document.documentElement.dataset.root||'')+'content.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),4000)}}catch{toast(m('fail'))}});
  dlg.addEventListener('change',async e=>{const t=e.target;try{if(t.dataset.a==='mod')await X.db.doc('site/cfg').set({...X.cfg,modPosts:t.checked});
-  else if(t.dataset.a==='f-imp'){const f=t.files[0];if(!f)return;let j;try{j=JSON.parse(await f.text())}catch{toast(m('impBad'));return}if(!j||typeof j!=='object'||(!j.content&&!j.theme)){toast(m('impBad'));return}if(j.content)await X.db.doc('site/content').set(j.content);if(j.theme)await saveTheme(j.theme);toast(m('impOk'))}}catch{toast(m('fail'))}});
- dlg.addEventListener('input',e=>{const f=e.target.closest('#tForm');if(f)applyTheme(themeFrom(f))});
+  else if(t.dataset.a==='f-imp'){const f=t.files[0];if(!f)return;let j;try{j=JSON.parse(await f.text())}catch{toast(m('impBad'));return}if(!j||typeof j!=='object'||(!j.content&&!j.theme&&!j.layout)){toast(m('impBad'));return}if(j.content)await X.db.doc('site/content').set(j.content);if(j.theme)await saveTheme(j.theme);if(j.layout)await saveLayout(layNorm(j.layout));toast(m('impOk'))}}catch{toast(m('fail'))}});
+ dlg.addEventListener('input',e=>{const f=e.target.closest('#tForm');if(f)applyTheme(themeFrom(f));const lf=e.target.closest('#lForm');if(lf)applyLayout(layFrom(lf))});
  dlg.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;try{
   if(f.id==='tForm'){await saveTheme(themeFrom(f));toast(m('saved'))}
+  else if(f.id==='lForm'){const l=layFrom(f);X.layout=l;await saveLayout(l);applyLayout();toast(m('saved'))}
   else if(f.id==='cForm'){const it={id:editing.id||'c'+Date.now().toString(36),t:f.t.value.trim()};for(const k of ['p','k','l','date','b'])if(f[k])it[k]=f[k].value.trim();if(!it.t||(ck==='tours'&&!it.date)){toast(m('need'));return}if(ck==='news'&&!it.date)it.date=new Date().toISOString().slice(0,10);
    const arr=(X.content[ck]||[]).filter(x=>x.id!==it.id);X.content[ck]=editing.id?(X.content[ck]||[]).map(x=>x.id===it.id?it:x):[it,...arr];editing=null;document.activeElement&&document.activeElement.blur();await saveContent();toast(m('saved'));draw()}}catch{toast(m('fail'))}});
  draw()};
@@ -2484,7 +2536,7 @@ let comKey='';TIL.on('com',()=>{const c=C(),k=c?c.S.profiles.size+':'+(c.me()?1:
 
 /* ---------- boot ---------- */
 (async()=>{let file={};if(location.protocol!=='file:')try{const r=await fetch((document.documentElement.dataset.root||'')+'content.json',{cache:'no-cache'});if(r.ok)file=await r.json()}catch{}
- const fromFile=()=>{X.content={news:[],mag:[],tours:[],hide:[],...(file.content||{})};X.theme=file.theme||{};if(file.cfg)X.cfg={modPosts:true,...file.cfg}};fromFile();
+ const fromFile=()=>{X.content={news:[],mag:[],tours:[],hide:[],...(file.content||{})};X.theme=file.theme||{};if(file.cfg)X.cfg={modPosts:true,...file.cfg};X.layout=layNorm(file.layout)};fromFile();applyLayout();
  if(file.content||file.theme||evx.length){applyContent();applyTheme()}
  TIL.evReload();
  let db=null,user=null;try{[db,user]=await Promise.all([claude.use('db'),claude.use('user')])}catch{}
@@ -2493,6 +2545,7 @@ let comKey='';TIL.on('com',()=>{const c=C(),k=c?c.S.profiles.size+':'+(c.me()?1:
  if(X.banned)setTimeout(()=>toast(m('banned')),900);
  const quiet=()=>{},last={},chg=(k,v)=>{const j=JSON.stringify(v);if(last[k]===j)return false;last[k]=j;return true}; /* local snapshots fire on every write: act only on real changes */
  db.doc('site/content').onSnapshot(s=>{const d=s.exists?s.data():null;if(!chg('c',d))return;X.content={news:[],mag:[],tours:[],hide:[],...(d||file.content||{})};applyContent();draw();setTimeout(()=>openArt(true),0)},quiet);
+ db.doc('site/layout').onSnapshot(s=>{const d=s.exists?s.data():null;if(!chg('l',d))return;X.layout=layNorm(d||file.layout);applyLayout();if(!(dlg&&tab==='layout'))draw()},quiet);
  db.doc('site/theme').onSnapshot(s=>{const d=s.exists?s.data():null;if(!chg('t',d))return;X.theme=d||file.theme||{};TIL.redraw();if(!(dlg&&tab==='theme'))draw()},quiet);
  db.doc('site/cfg').onSnapshot(s=>{const d=s.exists?s.data():null;if(!chg('g',d))return;X.cfg={modPosts:true,...(file.cfg||{}),...(d||{})};rerender()},quiet);
  db.collection('posts').orderBy('at','desc').limit(300).onSnapshot(s=>{const l=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.t&&p.by),first=!X.ready;X.ready=true;if(!chg('p',l)&&!first)return;X.posts=l;rerender()},()=>{X.ready=true;renderFeed()});
