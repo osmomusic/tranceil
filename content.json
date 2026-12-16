@@ -1,1 +1,105 @@
-{}
+{
+ "v": 1,
+ "content": {
+  "news": [],
+  "mag": [],
+  "tours": [],
+  "hide": [],
+  "top10": {
+   "date": "2026-12-16",
+   "items": [
+    {
+     "t": "Walk On The Sun",
+     "mix": "Extended",
+     "a": "Ronski Speed, Paul van Dyk, Key4050",
+     "l": "VANDIT Records",
+     "bpm": "140",
+     "key": "D Major",
+     "url": "https://www.beatport.com/track/walk-on-the-sun/31277170"
+    },
+    {
+     "t": "Everlasting",
+     "mix": "W&W Out-A-Space Extended Remix",
+     "a": "Armin van Buuren, Sacha",
+     "l": "Armada Music",
+     "bpm": "140",
+     "key": "E Minor",
+     "url": "https://www.beatport.com/track/everlasting/31462287"
+    },
+    {
+     "t": "What's a Girl to Do in '25",
+     "mix": "Extended",
+     "a": "KI/KI",
+     "l": "Disorder",
+     "bpm": "146",
+     "key": "Bb Minor",
+     "url": "https://www.beatport.com/track/whats-a-girl-to-do-in-25-extended/21675756"
+    },
+    {
+     "t": "Domino",
+     "mix": "Space 92 Extended Remix",
+     "a": "Oxia",
+     "l": "Armada Music",
+     "bpm": "142",
+     "key": "Bb Major",
+     "url": "https://www.beatport.com/track/domino/28946076"
+    },
+    {
+     "t": "The Prophet",
+     "mix": "Extended Mix",
+     "a": "Armin van Buuren",
+     "l": "Armada Music",
+     "bpm": "142",
+     "key": "E Minor",
+     "url": "https://www.beatport.com/track/the-prophet/31050903"
+    },
+    {
+     "t": "This One Is For All The Ravers",
+     "mix": "Extended Mix",
+     "a": "KI/KI",
+     "l": "slash/label",
+     "bpm": "158",
+     "key": "G Major",
+     "url": "https://www.beatport.com/track/this-one-is-for-all-the-ravers/31501104"
+    },
+    {
+     "t": "Acid Acid",
+     "mix": "Extended Mix",
+     "a": "KI/KI",
+     "l": "slash/label",
+     "bpm": "148",
+     "key": "A Major",
+     "url": "https://www.beatport.com/track/acid-acid/31501106"
+    },
+    {
+     "t": "If God's a DJ She's Tired",
+     "mix": "Extended Mix",
+     "a": "KI/KI",
+     "l": "slash/label",
+     "bpm": "148",
+     "key": "A Minor",
+     "url": "https://www.beatport.com/track/if-gods-a-dj-shes-tired/31501105"
+    },
+    {
+     "t": "Universal Healing",
+     "mix": "Extended Mix",
+     "a": "Chris Metcalfe, Sue McLaren",
+     "l": "FSOE",
+     "bpm": "140",
+     "key": "F Major",
+     "url": "https://www.beatport.com/track/universal-healing/31156695"
+    },
+    {
+     "t": "Accidental In The Rave",
+     "mix": "Extended Mix",
+     "a": "KI/KI",
+     "l": "slash/label",
+     "bpm": "149",
+     "key": "G Major",
+     "url": "https://www.beatport.com/track/accidental-in-the-rave/31501107"
+    }
+   ],
+   "prev": []
+  }
+ }
+}
