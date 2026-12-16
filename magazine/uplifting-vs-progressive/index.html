@@ -46,7 +46,7 @@
 @font-face {font-family: 'Fredoka';font-style: normal;font-display: swap;font-weight: 300 700;src: url(../../fonts/fredoka-latin-wght-normal.woff2) format('woff2');unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 @font-face {font-family: 'Varela Round';font-style: normal;font-display: swap;font-weight: 400;src: url(../../fonts/varela-round-hebrew-400-normal.woff2) format('woff2');unicode-range: U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;}
 @font-face {font-family: 'Varela Round';font-style: normal;font-display: swap;font-weight: 400;src: url(../../fonts/varela-round-latin-400-normal.woff2) format('woff2');unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}</style>
-<script>try{const a=JSON.parse(localStorage.getItem('til-a11y')||'{}'),c=document.documentElement.classList;for(const k of ['hc','still','links','font','space'])if(a[k])c.add('a-'+k);if(a.fs)c.add('a-fs'+a.fs)}catch{}window.__still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a-still');window.__href=h=>{const d=document.documentElement.dataset,P=['news','polls','community','magazine','history','events'],id=String(h).replace(/^#/,'');if(!d.page)return h;if(P.includes(id))return (d.root||'')+id+'/';if(d.page==='home')return '#'+id;return (d.root||'')+(id==='top'?'':'#'+id)};</script>
+<script>try{const a=JSON.parse(localStorage.getItem('til-a11y')||'{}'),c=document.documentElement.classList;for(const k of ['hc','still','links','font','space'])if(a[k])c.add('a-'+k);if(a.fs)c.add('a-fs'+a.fs)}catch{}window.__still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a-still');window.__href=h=>{const d=document.documentElement.dataset,P=['news','top10','polls','community','magazine','history','events'],id=String(h).replace(/^#/,'');if(!d.page)return h;if(P.includes(id))return (d.root||'')+id+'/';if(d.page==='home')return '#'+id;return (d.root||'')+(id==='top'?'':'#'+id)};</script>
 <script>try{const m=localStorage.getItem('til-mode')==='light'?'light':'dark';document.documentElement.dataset.mode=m}catch{}</script>
 <style>
 :root{--pink:#F53283;--org:#FF8533;--amb:#FFB347;--vio:#2B3A8C;--bur:#3A1D4A;--orgt:#FF8533;--brand:linear-gradient(135deg,#F53283 0%,#FF505D 50%,#FF8533 100%);--r:24px;--rs:16px;--ease:cubic-bezier(.2,.8,.2,1);
@@ -213,7 +213,7 @@ nav.main a:hover,nav.main a.on{color:var(--ink);background:var(--surf)}
     <div class="bar">
       <a class="logo" href="../../" aria-label="Trance IL"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#logoMark"/></svg><b>Trance IL</b></a>
       <nav class="main" id="nav" aria-label="ניווט ראשי">
-        <a href="../../news/" data-t="n1">חדשות</a><a href="../../polls/" data-t="n3">סקרים</a><a href="../../community/" data-t="n7">קהילה</a><a class="on" aria-current="page" href="../../magazine/" data-t="n4">מגזין</a><a href="../../history/" data-t="n5">היסטוריה</a><a href="../../events/" data-t="n6">אירועים</a>
+        <a href="../../news/" data-t="n1">חדשות</a><a href="../../top10/" data-u="n8">טופ 10</a><a href="../../polls/" data-t="n3">סקרים</a><a href="../../community/" data-t="n7">קהילה</a><a class="on" aria-current="page" href="../../magazine/" data-t="n4">מגזין</a><a href="../../history/" data-t="n5">היסטוריה</a><a href="../../events/" data-t="n6">אירועים</a>
       </nav>
       <div class="ctl">
         <button class="ib" id="srBtn" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
@@ -444,6 +444,10 @@ section.sec{padding-top:110px}
       <div id="newsList"></div>
     </div>
   </div>
+</section>
+<section id="top10" class="sec wrap" aria-labelledby="t10h">
+ <div class="head reveal"><div><span class="eye" data-u="n8">טופ 10</span><h2 id="t10h" data-u="t10h">עשרת הגדולים של הטראנס</h2></div><p class="sub" data-u="t10p">הטראקים שהכי נמכרים עכשיו בטבלת הטראנס של Beatport, מתעדכן מדי יום.</p></div>
+ <div id="t10" aria-live="polite"></div>
 </section>
 
 
@@ -822,7 +826,7 @@ footer a{text-decoration:none;transition:color .2s}footer a:hover{color:var(--or
   <div class="wrap">
     <div class="fg">
       <div><a class="logo" href="../../" style="padding:0"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#logoMark"/></svg><b>Trance IL</b></a><p class="note" style="margin-top:14px;max-width:34ch" data-t="fabout">הקהילה של הטראנס והמוזיקה האלקטרונית בישראל — מאז שנות התשעים.</p></div>
-      <div><h3 data-t="fs1">האתר</h3><ul><li><a href="../../news/" data-t="n1">חדשות</a></li><li></li><li><a href="../../polls/" data-t="n3">סקרים</a></li><li><a href="http://forum.tranceil.co.il/" data-t="forum">פורום</a></li></ul></div>
+      <div><h3 data-t="fs1">האתר</h3><ul><li><a href="../../news/" data-t="n1">חדשות</a><a href="../../top10/" data-u="n8">טופ 10</a></li><li></li><li><a href="../../polls/" data-t="n3">סקרים</a></li><li><a href="http://forum.tranceil.co.il/" data-t="forum">פורום</a></li></ul></div>
       <div><h3 data-t="fs2">מוזיקה</h3><ul><li><a href="https://soundcloud.com/tranceil">SoundCloud</a></li><li><a href="https://www.facebook.com/trance.il/events" data-t="fbev">אירועים בפייסבוק</a></li><li><a href="https://www.facebook.com/trance.il/photos_stream?tab=photos_albums" data-t="gal">גלריית תמונות</a></li></ul></div>
       <div><h3 data-t="fs3">קשר</h3><ul><li><a href="http://www.facebook.com/trance.il">Facebook</a></li><li><a href="../../#club" data-t="e7">מועדון החברים</a></li><li><a href="https://www.tranceil.co.il/contact" data-t="contact">צור קשר</a></li></ul></div>
     </div>
@@ -1862,8 +1866,8 @@ form.card.adm-f{padding:16px}
 
 /* ---------- one page per topic ---------- */
 html[data-page]:not([data-page=home]) main>div.wrap,html[data-page]:not([data-page=home]) main>.wvw,html[data-page]:not([data-page=home]) main>section{display:none}
-html[data-page=news] main>#news,html[data-page=polls] main>#polls,html[data-page=community] main>#community,html[data-page=magazine] main>#magazine,html[data-page=history] main>#history,html[data-page=events] main>#events{display:block}
-html[data-page=home] main>:is(#news,#polls,#community,#magazine,#history,#events,.wvw){display:none}
+html[data-page=news] main>#news,html[data-page=top10] main>#top10,html[data-page=polls] main>#polls,html[data-page=community] main>#community,html[data-page=magazine] main>#magazine,html[data-page=history] main>#history,html[data-page=events] main>#events{display:block}
+html[data-page=home] main>:is(#news,#top10,#polls,#community,#magazine,#history,#events,.wvw){display:none}
 html[data-page]:not([data-page=home]) main>section{min-height:60vh}
 .sec h1.eye{margin-top:0;letter-spacing:normal;line-height:1.4}
 main#top:focus{outline:none}
@@ -1906,6 +1910,39 @@ html[lang=he] .post [data-l=en],html[lang=en] .post [data-l=he]{display:none}
 .lay-on input,.lay-chk input{width:20px;height:20px;accent-color:#FF8533}
 .lay-chk label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
 @media(max-width:700px){.lay-r{grid-template-columns:auto 1fr}.lay-r .fld{grid-column:1/-1}}
+
+/* ---------- Top 10 ---------- */
+.t10-meta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin:0 0 18px;color:var(--mute);font-size:14.5px}
+.t10-meta a{color:var(--orgt);font-weight:600}
+.t10{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:t10}
+.t10-r{position:relative;display:grid;grid-template-columns:72px 1fr auto;gap:6px 18px;align-items:center;padding:16px 22px;border-radius:22px;background:var(--surf);border:1px solid var(--line);transition:border-color .2s,transform .2s}
+.t10-r:hover{border-color:var(--line2);transform:translateY(-1px)}
+.t10-n{font:800 40px/1 Outfit,sans-serif;letter-spacing:-.04em;text-align:center;background:linear-gradient(135deg,#F53283,#FF505D 50%,#FF8533);-webkit-background-clip:text;background-clip:text;color:transparent}
+.t10-main{min-width:0;display:grid;gap:3px}
+.t10-t{font-size:18px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.t10-t .mx{font-weight:500;color:var(--mute)}
+.t10-a{color:var(--ink);opacity:.86;font-size:15px}
+.t10-l{color:var(--mute);font-size:13.5px}
+.t10-side{display:flex;align-items:center;gap:10px}
+.t10-mv{display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:28px;padding:0 10px;border-radius:999px;font:700 13px/1 Outfit,sans-serif;background:var(--field);border:1px solid var(--line2);color:var(--mute)}
+.t10-mv.up{color:#2BD67B;border-color:rgba(43,214,123,.4)}.t10-mv.dn{color:#FF6B7A;border-color:rgba(255,107,122,.4)}.t10-mv.nw{color:#16070E;background:linear-gradient(135deg,#FF505D,#FF8533);border:0}
+[data-mode=light] .t10-mv.up{color:#0E7A43}[data-mode=light] .t10-mv.dn{color:#B4232F}
+.t10-bp{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:14px;border:1px solid var(--line2);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.t10-bp:hover{border-color:var(--org)}
+.t10-r.first{grid-template-columns:110px 1fr auto;padding:26px 28px;border:2px solid transparent;background:linear-gradient(#15161F,#15161F) padding-box,linear-gradient(135deg,#F53283,#FF505D 50%,#FF8533) border-box;box-shadow:0 30px 70px -40px rgba(245,50,131,.55)}
+.t10-r.first .t10-n{font-size:72px}
+.t10-r.first .t10-t{font-size:clamp(20px,2.4vw,26px)}
+.t10-empty{padding:28px;text-align:center;display:grid;gap:14px;justify-items:center}
+.t10-empty p{margin:0;color:var(--mute)}
+@media(max-width:640px){.t10-r,.t10-r.first{grid-template-columns:52px 1fr;padding:14px 16px}.t10-n{font-size:32px}.t10-r.first .t10-n{font-size:48px}.t10-side{grid-column:2;flex-wrap:wrap}}
+html.a-hc .t10-n{color:#fff;-webkit-text-fill-color:#fff;background:none}
+/* admin editor */
+.t10e{display:grid;gap:10px}
+.t10e fieldset{border:1px solid var(--line2);border-radius:16px;padding:10px 14px 12px;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 10px}
+.t10e legend{font:700 15px/1 Outfit,sans-serif;padding:0 6px;color:var(--orgt)}
+@media(max-width:760px){.t10e fieldset{grid-template-columns:1fr 1fr}}
+[data-mode=light] .t10-r.first{background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#F53283,#FF505D 50%,#FF8533) border-box}
+html.a-hc .t10-r.first{background:#000!important;border:2px solid #fff!important}
 
 /* ---------- accessibility settings (classes on <html>, set before first paint) ---------- */
 html.a-fs1 body{zoom:1.15}
@@ -1996,7 +2033,7 @@ he:{skip:'דילוג לתוכן',search:'חיפוש',srPh:'חיפוש באתר�
  nt:'התראות',ntNone:'אין התראות חדשות',ntReq:'בקשת חברות',ntMsg:n=>n===1?'הודעה חדשה':`${n} הודעות חדשות`,ntNewReq:'בקשת חברות חדשה',ntNewMsg:'הודעה חדשה',
  mProfile:'הפרופיל שלי',mFriends:'חברים',mMsgs:'הודעות',mStory:'סטורי חדש',
  st_m:'חברי קהילה',st_p:'סקרים בקהילה',st_e:'אירועים בלוח',st_a:'כתבות וחדשות',
- tb_home:'בית',tb_news:'חדשות',tb_polls:'סקרים',tb_com:'קהילה',tb_more:'עוד',tabNav:'ניווט מהיר',
+ tb_home:'בית',n8:'טופ 10',t10h:'עשרת הגדולים של הטראנס',t10p:'הטראקים שהכי נמכרים עכשיו בטבלת הטראנס של Beatport, מתעדכן מדי יום.',tT10:'טופ 10',tb_news:'חדשות',tb_polls:'סקרים',tb_com:'קהילה',tb_more:'עוד',tabNav:'ניווט מהיר',
  moreT:'עוד',mLang:'שפה',mTheme:'מצב תצוגה',dark:'כהה',light:'בהיר',install:'התקנת האפליקציה',mPlayer:'נגן הסטים של TranceIL',close:'סגירה',
  share:'שיתוף',copied:'הקישור הועתק',cal:'הוספה ליומן',next:'האירוע הקרוב',d:'ימים',h:'שעות',m:'דקות',s:'שניות',today:'היום!',
  plRegion:'נגן מוזיקה',play:'נגן',pause:'השהה',prev:'הטראק הקודם',next2:'הטראק הבא',vol:'עוצמת קול',mute:'השתקה',fav:'שמירה למועדפים',unfav:'הסרה מהמועדפים',favd:'נשמר למועדפים',unfavd:'הוסר מהמועדפים',
@@ -2008,7 +2045,7 @@ en:{skip:'Skip to content',search:'Search',srPh:'Search the site…',srNone:x=>`
  nt:'Notifications',ntNone:'No new notifications',ntReq:'Friend request',ntMsg:n=>n===1?'New message':`${n} new messages`,ntNewReq:'New friend request',ntNewMsg:'New message',
  mProfile:'My profile',mFriends:'Friends',mMsgs:'Messages',mStory:'New story',
  st_m:'Community members',st_p:'Community polls',st_e:'Events listed',st_a:'Stories & news',
- tb_home:'Home',tb_news:'News',tb_polls:'Polls',tb_com:'Community',tb_more:'More',tabNav:'Quick navigation',
+ tb_home:'Home',n8:'Top 10',t10h:'Trance’s top ten',t10p:'The best-selling tracks right now on Beatport’s trance chart, updated daily.',tT10:'Top 10',tb_news:'News',tb_polls:'Polls',tb_com:'Community',tb_more:'More',tabNav:'Quick navigation',
  moreT:'More',mLang:'Language',mTheme:'Appearance',dark:'Dark',light:'Light',install:'Install the app',mPlayer:'TranceIL sets player',close:'Close',
  share:'Share',copied:'Link copied',cal:'Add to calendar',next:'Next event',d:'days',h:'hours',m:'min',s:'sec',today:'Today!',
  plRegion:'Music player',play:'Play',pause:'Pause',prev:'Previous track',next2:'Next track',vol:'Volume',mute:'Mute',fav:'Save to favourites',unfav:'Remove from favourites',favd:'Saved to favourites',unfavd:'Removed from favourites',
@@ -2021,7 +2058,7 @@ const base=()=>location.origin+location.pathname;
 const share=async({title,url})=>{if(navigator.share){try{await navigator.share({title,url})}catch{}return}
  try{await navigator.clipboard.writeText(url);toast(u('copied'))}catch{const i=document.createElement('input');i.value=url;document.body.append(i);i.select();try{document.execCommand('copy');toast(u('copied'))}catch{}i.remove()}};
 /* pages: each topic has its own URL; the home page keeps the hero, overview, FAQ and club */
-const PG=document.documentElement.dataset.page||'',ROOT=document.documentElement.dataset.root||'',PAGES=['news','polls','community','magazine','history','events'],HOMEIDS=['top','features','faq','club'];
+const PG=document.documentElement.dataset.page||'',ROOT=document.documentElement.dataset.root||'',PAGES=['news','top10','polls','community','magazine','history','events'],HOMEIDS=['top','features','faq','club'];
 const pageOf=id=>PAGES.includes(id)?id:'home';
 const idOf=h=>{h=String(h||'').replace(/^(\.\.\/)+/,'').replace(/^\.\//,'');if(h[0]==='#')return h.slice(1);const p=h.split('/')[0];return p||'top'};
 const go=h=>{const id=idOf(h);if(PG&&pageOf(id)!==PG&&(PAGES.includes(id)||HOMEIDS.includes(id))){location.href=ROOT+(PAGES.includes(id)?id+'/':(id==='top'?'./':'#'+id));return}
@@ -2029,7 +2066,7 @@ const go=h=>{const id=idOf(h);if(PG&&pageOf(id)!==PG&&(PAGES.includes(id)||HOMEI
 TIL.go=go;
 const flash=el=>{if(!el)return;{const sec=el.closest('main>section');if(PG&&sec&&sec.id&&pageOf(sec.id)!==PG){try{sessionStorage.setItem('til-find',JSON.stringify({s:sec.id,t:el.textContent.trim().slice(0,60)}))}catch{}go('#'+sec.id);return}}el.scrollIntoView({block:'center',inline:'center',behavior:RM?'auto':'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)};
 addEventListener('load',()=>setTimeout(()=>{let f=null;try{f=JSON.parse(sessionStorage.getItem('til-find')||'null');sessionStorage.removeItem('til-find')}catch{}if(!f||!PG||pageOf(f.s)!==PG)return;const el=qa(`#${f.s} .card, #${f.s} li`).find(x=>x.textContent.trim().startsWith(f.t));el&&flash(el)},450));
-const I={sec:'<path d="M4 6h16M4 12h16M4 18h10"/>',news:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',mag:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/>',hist:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',ev:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',faq:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',poll:'<path d="M6 20V11M12 20V4M18 20v-7"/>',mem:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>',play:'<path d="M8 5l12 7-12 7z"/>',msg:'<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4z"/>',story:'<circle cx="12" cy="12" r="8.5" stroke-dasharray="4 3"/><path d="M12 8v8M8 12h8"/>',inst:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>',out:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h9"/>',share:'<path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',note:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'};
+const I={sec:'<path d="M4 6h16M4 12h16M4 18h10"/>',news:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',t10:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',mag:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/>',hist:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',ev:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',faq:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',poll:'<path d="M6 20V11M12 20V4M18 20v-7"/>',mem:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>',play:'<path d="M8 5l12 7-12 7z"/>',msg:'<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4z"/>',story:'<circle cx="12" cy="12" r="8.5" stroke-dasharray="4 3"/><path d="M12 8v8M8 12h8"/>',inst:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>',out:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h9"/>',share:'<path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',note:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 
 /* ---------- dialogs: sheet on mobile, modal on desktop ---------- */
@@ -2109,6 +2146,7 @@ const buildIndex=()=>{const d=TIL.data,o=[];
  d.faq.forEach(f=>o.push({k:'faq',t:L(f.q),b:L(f.a),s:u('tFaq'),go:()=>{const b=qa('#faqList button[aria-expanded]').find(e=>q('span',e)?.textContent===L(f.q));if(b){if(b.getAttribute('aria-expanded')!=='true')b.click();flash(b.closest('.card'))}else go('#faq')}}));
  if(TIL.polls)TIL.polls.st.polls.forEach(p=>o.push({k:'poll',t:p.q,b:(p.o||[]).join(' '),s:u('tPoll')+(p.demo?' · '+u('demo'):''),go:()=>TIL.polls.open(p.id)}));
  const c=C();if(c)c.S.profiles.forEach((p,id)=>o.push({k:'mem',t:c.nm(p),b:(p.genres||[]).join(' '),s:u('tMem')+(p.demo?' · '+u('demo'):''),go:()=>c.openProfile(id)}));
+ ((TIL.top10&&TIL.top10())||[]).forEach((x,i)=>o.push({k:'top',t:x.t+(x.mix?' ('+x.mix+')':''),b:x.a,s:u('tT10')+' · #'+(i+1),go:()=>go('#top10')}));
  return o.filter(x=>!(TIL.lay&&TIL.lay.off(x))).map(x=>({...x,T:norm(x.t),B:norm(x.b)}))};
 let sr=null;
 const openSearch=()=>{if(sr)return;closePops();const idx=buildIndex();let res=[],sel=0;
@@ -2132,7 +2170,7 @@ document.addEventListener('keydown',e=>{const typing=/^(INPUT|TEXTAREA|SELECT)$/
 
 /* ---------- mobile "more" sheet ---------- */
 let dp=null;
-const openMore=()=>{const links=[['#magazine','mag'],['#history','hist'],['#events','ev'],['#faq','faq'],['#club','mem']].filter(([h])=>{const id=h.slice(1),L=TIL.lay;if(!L)return true;if(['magazine','history','events'].includes(id))return!L.secOff(id);return!q(`main #${id}.lay-off`)}).map(([h,i])=>{const a=qa('nav.main a').find(x=>idOf(x.getAttribute('href'))===h.slice(1)),t=a?a.textContent:(q(h+' :is(h1,h2)')?.textContent||'');return t?`<a href="${h}">${ico(i)}<span>${esc(t)}</span></a>`:''}).join('');
+const openMore=()=>{const links=[['#top10','t10'],['#magazine','mag'],['#history','hist'],['#events','ev'],['#faq','faq'],['#club','mem']].filter(([h])=>{const id=h.slice(1),L=TIL.lay;if(!L)return true;if(['top10','magazine','history','events'].includes(id))return!L.secOff(id);return!q(`main #${id}.lay-off`)}).map(([h,i])=>{const a=qa('nav.main a').find(x=>idOf(x.getAttribute('href'))===h.slice(1)),t=a?a.textContent:(q(h+' :is(h1,h2)')?.textContent||'');return t?`<a href="${h}">${ico(i)}<span>${esc(t)}</span></a>`:''}).join('');
  const lang=TIL.lang(),dark=document.documentElement.dataset.mode!=='light';
  const el=Dlg.open(`<div class="mrs">${links}<button class="row" type="button" data-a="player">${ico('note')}<span>${esc(u('mPlayer'))}</span></button>${A?(sessNow()?`<button class="row" type="button" data-a="logout">${ico('out')}<span>${esc(u('logout'))}</span></button>`:`<button class="row" type="button" data-a="auth">${ico('mem')}<span>${esc(u('authCta'))}</span></button>`):''}${dp?`<button class="row" type="button" data-a="install">${ico('inst')}<span>${esc(u('install'))}</span></button>`:''}
   <h3>${esc(u('mLang'))}</h3><div class="seg2" role="group" aria-label="${esc(u('mLang'))}"><button type="button" data-lang="he" aria-pressed="${lang==='he'}">עברית</button><button type="button" data-lang="en" aria-pressed="${lang==='en'}">English</button></div>
@@ -2355,7 +2393,7 @@ he:{feed:'פיד הקהילה',fPh:'מה קורה ברחבה?',fImg:'תמונה'
  modOn:'פוסטים חדשים דורשים אישור מנהל',pendOnly:'ממתינים',all:'הכול',approve:'אישור',reject:'דחייה',noPosts:'אין פוסטים להצגה.',ok:'מאושר',
  noUsers:'אין משתמשים רשומים.',sus:'השהיה',unsus:'ביטול השהיה',susd:'מושהה',admin:'מנהל',mkAdmin:'מינוי למנהל',rmAdmin:'הסרת ניהול',delUser:'מחיקת משתמש',you:'אתם',noProfile:'בלי פרופיל',delUserNote:'מחיקת משתמש מוחקת את הפרופיל, החברויות, הסטוריז, הפוסטים והסקרים שלו. תגובות והצבעות נשארות בלי שם.',
  noPolls:'אין סקרים.',block:'חסימה',unblock:'ביטול חסימה',blocked:'חסום',votes:'הצבעות',
- kNews:'חדשות',kMag:'מגזין',kEv:'אירועים',add:'הוספה',edit:'עריכה',save:'שמירה',cancel:'ביטול',title:'כותרת',text:'טקסט',tLayout:'מבנה ותפריט',laySecs:'מדורים בתפריט',laySecsN:'סמנו מה מוצג, שנו שם בתפריט, וסדרו בעזרת החיצים. שם ריק = השם הרגיל.',nameHe:'שם בעברית',nameEn:'שם באנגלית',up:'הזזה למעלה',down:'הזזה למטה',layHome:'עמוד הבית',layParts:'רכיבים',hb_hero:'פתיחה (כותרת וכפתורים)',hb_stats:'מספרי הקהילה',hb_mock:'הכרטיס הצף',hb_mq:'הפס הנע',hb_features:'מה יש באתר',hb_faq:'שאלות נפוצות',hb_club:'מועדון החברים',hb_player:'נגן הסטים',layNote:'השינויים מוצגים מיד לתצוגה מקדימה, ונשמרים רק בלחיצה על שמירה. כדי שכל הגולשים יראו אותם, ייצאו את הקובץ בלשונית פרסום.',layHiddenHere:'המדור הזה מוסתר. גולשים שייכנסו אליו יועברו לעמוד הבית.',kick:'תווית (למשל: מדריך)',sum:'תקציר (מופיע בכרטיס)',artBody:'הכתבה המלאה',artHint:'פסקאות מופרדות בשורה ריקה. שורה שמתחילה ב־## היא כותרת משנה.',artMiss:'הכתבה לא נמצאה.',place:'מקום',date:'תאריך',hide:'הסתרה',show:'הצגה',builtin:'תוכן מובנה',mine:'תוכן שהוספתם',hidden:'מוסתר',saved:'נשמר.',need:'חסרים שדות חובה.',
+ kNews:'חדשות',kMag:'מגזין',kEv:'אירועים',add:'הוספה',edit:'עריכה',save:'שמירה',cancel:'ביטול',title:'כותרת',text:'טקסט',tTop10:'טופ 10',t10Empty:'הטבלה עוד לא עודכנה. בינתיים אפשר לראות את הטבלה המלאה ב-Beatport.',t10Open:'לטבלת הטראנס ב-Beatport',t10Upd:'עודכן ב־',t10Src:'מקור: טבלת Trance (Main Floor) של Beatport',t10New:'חדש',t10Up:'מקומות למעלה',t10Dn:'מקומות למטה',t10Same:'ללא שינוי',t10Place:'מקום',t10T:'שם הטראק',t10Mix:'מיקס',t10A:'אמנים',t10L:'לייבל',t10U:'קישור ל-Beatport',t10Date:'תאריך הטבלה',t10How:'מעתיקים את 10 המקומות הראשונים מהטבלה ב-Beatport. בשמירה בתאריך חדש, האתר משווה לטבלה הקודמת ומציג חיצים של עלייה וירידה.',t10Paste:'הדבקה מהירה',t10PasteN:'שורה לכל טראק, בפורמט: אמן - שם הטראק (מיקס). השורות ימלאו את 10 המקומות לפי הסדר.',t10Fill:'מילוי השורות',t10Filled:n=>`מולאו ${n} שורות. בדקו ושמרו.`,t10Clear:'ניקוי הטבלה',t10BadUrl:n=>`הקישור במקום ${n} צריך להיות כתובת של beatport.com.`,tLayout:'מבנה ותפריט',laySecs:'מדורים בתפריט',laySecsN:'סמנו מה מוצג, שנו שם בתפריט, וסדרו בעזרת החיצים. שם ריק = השם הרגיל.',nameHe:'שם בעברית',nameEn:'שם באנגלית',up:'הזזה למעלה',down:'הזזה למטה',layHome:'עמוד הבית',layParts:'רכיבים',hb_hero:'פתיחה (כותרת וכפתורים)',hb_stats:'מספרי הקהילה',hb_mock:'הכרטיס הצף',hb_mq:'הפס הנע',hb_features:'מה יש באתר',hb_faq:'שאלות נפוצות',hb_club:'מועדון החברים',hb_player:'נגן הסטים',layNote:'השינויים מוצגים מיד לתצוגה מקדימה, ונשמרים רק בלחיצה על שמירה. כדי שכל הגולשים יראו אותם, ייצאו את הקובץ בלשונית פרסום.',layHiddenHere:'המדור הזה מוסתר. גולשים שייכנסו אליו יועברו לעמוד הבית.',kick:'תווית (למשל: מדריך)',sum:'תקציר (מופיע בכרטיס)',artBody:'הכתבה המלאה',artHint:'פסקאות מופרדות בשורה ריקה. שורה שמתחילה ב־## היא כותרת משנה.',artMiss:'הכתבה לא נמצאה.',place:'מקום',date:'תאריך',hide:'הסתרה',show:'הצגה',builtin:'תוכן מובנה',mine:'תוכן שהוספתם',hidden:'מוסתר',saved:'נשמר.',need:'חסרים שדות חובה.',
  c1:'צבע ראשון (ורוד)',c2:'צבע אמצעי (קורל)',c3:'צבע שלישי (כתום)',rad:'עיגול פינות',fx:'אפקטים ברקע (חלקיקים ואייקונים צפים)',dmode:'מצב ברירת מחדל',dark:'כהה',light:'בהיר',h1a:'כותרת ראשית, שורה 1',h1b:'כותרת ראשית, שורה 2',lede:'טקסט פתיחה',reset:'איפוס לעיצוב המקורי',heroT:'טקסטים בראש העמוד (עברית)',
  pubT:'פרסום לכל הגולשים',pubP:'האתר רץ בלי שרת, ולכן תוכן ועיצוב ששמרתם כאן מופיעים רק בדפדפן הזה. כדי שכל הגולשים יראו אותם, מורידים את הקובץ content.json ומעלים אותו למאגר ב-GitHub במקום הקובץ הקיים.',pubC:'כאן השינויים נשמרים בשרת ומופיעים מיד לכל מי שיש לו גישה לעמוד. את הקובץ צריך רק כדי לעדכן גם את האתר ב-GitHub.',dl:'הורדת content.json',copy:'העתקה',copied:'הועתק.',imp:'טעינת קובץ content.json',impOk:'הקובץ נטען ונשמר.',impBad:'הקובץ לא תקין.',pubUsers:'משתמשים, פוסטים וסקרים לא נכללים בקובץ: בלי שרת הם נשמרים בדפדפן של כל גולש.'},
 en:{feed:'Community feed',fPh:'What’s happening on the dancefloor?',fImg:'Image',fSend:'Post',fNeed:'Log in and create a profile to post.',fEmpty:'No posts yet. The first one can be yours.',fSent:'Your post was sent for admin approval.',fPub:'Post published.',pend:'Awaiting approval',rej:'Rejected',banned:'Your account is suspended. You can only view.',roAcc:'Your account is waiting for admin approval. Until then you can only view.',big:'Image too large (max 8MB).',fail:'That didn’t work. Try again.',noAdmin:'This account has no admin access.',del:'Delete',again:'Click again to confirm',like:'Like',
@@ -2363,7 +2401,7 @@ en:{feed:'Community feed',fPh:'What’s happening on the dancefloor?',fImg:'Imag
  modOn:'New posts need admin approval',pendOnly:'Pending',all:'All',approve:'Approve',reject:'Reject',noPosts:'No posts to show.',ok:'Approved',
  noUsers:'No registered users.',sus:'Suspend',unsus:'Unsuspend',susd:'Suspended',admin:'Admin',mkAdmin:'Make admin',rmAdmin:'Remove admin',delUser:'Delete user',you:'You',noProfile:'No profile',delUserNote:'Deleting a user removes their profile, friendships, stories, posts and polls. Comments and votes stay without a name.',
  noPolls:'No polls.',block:'Block',unblock:'Unblock',blocked:'Blocked',votes:'votes',
- kNews:'News',kMag:'Magazine',kEv:'Events',add:'Add',edit:'Edit',save:'Save',cancel:'Cancel',title:'Title',text:'Text',tLayout:'Layout & menu',laySecs:'Menu sections',laySecsN:'Choose what shows, rename it in the menu, and reorder with the arrows. Empty name = the default.',nameHe:'Hebrew name',nameEn:'English name',up:'Move up',down:'Move down',layHome:'Home page',layParts:'Parts',hb_hero:'Opening (headline and buttons)',hb_stats:'Community numbers',hb_mock:'Floating card',hb_mq:'Scrolling ticker',hb_features:'What’s on the site',hb_faq:'FAQ',hb_club:'Members’ club',hb_player:'Sets player',layNote:'Changes preview right away and are kept only when you save. For every visitor to see them, export the file in the Publish tab.',layHiddenHere:'This section is hidden. Visitors who open it are sent to the home page.',kick:'Label (e.g. Guide)',sum:'Summary (shown on the card)',artBody:'Full article',artHint:'Separate paragraphs with a blank line. A line starting with ## is a subheading.',artMiss:'Article not found.',place:'Place',date:'Date',hide:'Hide',show:'Show',builtin:'Built-in content',mine:'Content you added',hidden:'Hidden',saved:'Saved.',need:'Required fields are missing.',
+ kNews:'News',kMag:'Magazine',kEv:'Events',add:'Add',edit:'Edit',save:'Save',cancel:'Cancel',title:'Title',text:'Text',tTop10:'Top 10',t10Empty:'The chart hasn’t been updated yet. Meanwhile you can see the full chart on Beatport.',t10Open:'Beatport trance chart',t10Upd:'Updated',t10Src:'Source: Beatport Trance (Main Floor) chart',t10New:'New',t10Up:'places up',t10Dn:'places down',t10Same:'No change',t10Place:'Place',t10T:'Track',t10Mix:'Mix',t10A:'Artists',t10L:'Label',t10U:'Beatport link',t10Date:'Chart date',t10How:'Copy the top 10 places from the Beatport chart. When you save with a new date, the site compares it with the previous chart and shows up and down arrows.',t10Paste:'Quick paste',t10PasteN:'One track per line, as: Artist - Track name (Mix). Lines fill the 10 places in order.',t10Fill:'Fill the rows',t10Filled:n=>`${n} rows filled. Check them and save.`,t10Clear:'Clear the chart',t10BadUrl:n=>`The link in place ${n} must be a beatport.com address.`,tLayout:'Layout & menu',laySecs:'Menu sections',laySecsN:'Choose what shows, rename it in the menu, and reorder with the arrows. Empty name = the default.',nameHe:'Hebrew name',nameEn:'English name',up:'Move up',down:'Move down',layHome:'Home page',layParts:'Parts',hb_hero:'Opening (headline and buttons)',hb_stats:'Community numbers',hb_mock:'Floating card',hb_mq:'Scrolling ticker',hb_features:'What’s on the site',hb_faq:'FAQ',hb_club:'Members’ club',hb_player:'Sets player',layNote:'Changes preview right away and are kept only when you save. For every visitor to see them, export the file in the Publish tab.',layHiddenHere:'This section is hidden. Visitors who open it are sent to the home page.',kick:'Label (e.g. Guide)',sum:'Summary (shown on the card)',artBody:'Full article',artHint:'Separate paragraphs with a blank line. A line starting with ## is a subheading.',artMiss:'Article not found.',place:'Place',date:'Date',hide:'Hide',show:'Show',builtin:'Built-in content',mine:'Content you added',hidden:'Hidden',saved:'Saved.',need:'Required fields are missing.',
  c1:'First colour (pink)',c2:'Middle colour (coral)',c3:'Third colour (orange)',rad:'Corner rounding',fx:'Background effects (particles and floating icons)',dmode:'Default mode',dark:'Dark',light:'Light',h1a:'Headline, line 1',h1b:'Headline, line 2',lede:'Intro text',reset:'Reset to the original design',heroT:'Hero texts (Hebrew)',
  pubT:'Publish to all visitors',pubP:'The site runs without a server, so content and design saved here show only in this browser. To show them to everyone, download content.json and upload it to the GitHub repository in place of the existing file.',pubC:'Here changes are saved on the server and show at once to everyone with access to this page. The file is only needed to update the GitHub site too.',dl:'Download content.json',copy:'Copy',copied:'Copied.',imp:'Load a content.json file',impOk:'File loaded and saved.',impBad:'That file isn’t valid.',pubUsers:'Users, posts and polls are not in the file: without a server they live in each visitor’s browser.'}};
 const m=(k,...a)=>{const v=(M[TIL.lang()]||M.he)[k]??M.he[k];return typeof v==='function'?v(...a):v};
@@ -2385,7 +2423,7 @@ const toItem={news:x=>{const p=dparts(x.date);return{d:p?{he:`${p.d} ${MHF[p.mo]
 const EVU=(typeof claude!=='undefined'&&claude.auth&&claude.auth.approvalUrl)||'';let evx=[];
 const setEvx=l=>{const t=new Date(),td=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
  evx=(Array.isArray(l)?l:[]).filter(x=>x&&x.n&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)&&x.d>=td).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).map(x=>toItem.tours({t:String(x.n),date:x.d,l:[x.p,x.g].filter(Boolean).join(' · ')}))};
-const applyContent=()=>{const c=X.content||{},hid=new Set(c.hide||[]);for(const k of ['news','mag','tours']){const own=(c[k]||[]).map((x,i)=>toItem[k](x,i)),rest=base[k].filter(x=>!hid.has(k+':'+x.t.he));D[k].length=0;D[k].push(...own,...(k==='tours'?evx:[]),...rest)}TIL.redraw()};
+const applyContent=()=>{const c=X.content||{},hid=new Set(c.hide||[]);for(const k of ['news','mag','tours']){const own=(c[k]||[]).map((x,i)=>toItem[k](x,i)),rest=base[k].filter(x=>!hid.has(k+':'+x.t.he));D[k].length=0;D[k].push(...own,...(k==='tours'?evx:[]),...rest)}TIL.redraw();renderTop10()};
 /* admin-added articles open in a reader at magazine/?a=<id> */
 const artHTML=txt=>String(txt||'').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>b.startsWith('## ')?`<h3>${esc(b.slice(3))}</h3>`:`<p>${esc(b).replace(/\n/g,'<br>')}</p>`).join('');
 let artDone=false;
@@ -2431,8 +2469,25 @@ $('fdList').addEventListener('click',async e=>{const u=e.target.closest('.fd-u')
 
 /* ---------- admin panel ---------- */
 let dlg=null,tab='posts',pf='pend',ck='news',editing=null,accts=[];
+/* ---------- Top 10: entered in the admin panel, kept in site/content.top10 ---------- */
+const BP='https://www.beatport.com/genre/trance-main-floor/7/top-100';
+const okUrl=u=>/^https:\/\/(www\.)?beatport\.com\//.test(String(u||''));
+const t10Key=x=>(String(x.a||'')+'|'+String(x.t||'')).trim().toLowerCase();
+const t10Items=()=>((X.content.top10||{}).items||[]).filter(x=>x&&x.t).slice(0,10);
+TIL.top10=()=>t10Items();
+const renderTop10=()=>{const box=$('t10');if(!box)return;const d=X.content.top10||{},it=t10Items();
+ if(!it.length){box.innerHTML=`<div class="card t10-empty"><p>${esc(m('t10Empty'))}</p><a class="btn2" href="${BP}" target="_blank" rel="noopener">${esc(m('t10Open'))}</a></div>`;return}
+ const prev=Array.isArray(d.prev)?d.prev:[],he=TIL.lang()!=='en';
+ const date=(()=>{const p=String(d.date||'').split('-').map(Number);if(p.length!==3||!p[0])return'';return he?`${p[2]}.${p[1]}.${p[0]}`:new Date(Date.UTC(p[0],p[1]-1,p[2])).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})})();
+ const mv=(x,i)=>{if(!prev.length)return'';const p=prev.indexOf(t10Key(x));if(p<0)return`<span class="t10-mv nw">${esc(m('t10New'))}</span>`;const dl=p-i;
+  return dl>0?`<span class="t10-mv up"><span aria-hidden="true">▲</span>&nbsp;${dl}<span class="vh"> ${esc(m('t10Up'))}</span></span>`:dl<0?`<span class="t10-mv dn"><span aria-hidden="true">▼</span>&nbsp;${-dl}<span class="vh"> ${esc(m('t10Dn'))}</span></span>`:`<span class="t10-mv"><span aria-hidden="true">—</span><span class="vh">${esc(m('t10Same'))}</span></span>`};
+ box.innerHTML=`<div class="t10-meta">${date?`<span>${esc(m('t10Upd'))} <time datetime="${esc(d.date)}" class="num">${esc(date)}</time></span>`:''}<a href="${BP}" target="_blank" rel="noopener">${esc(m('t10Src'))} <span aria-hidden="true">↗</span></a></div>
+ <ol class="t10">${it.map((x,i)=>`<li class="t10-r${i===0?' first':''}"><span class="t10-n" aria-hidden="true">${i+1}</span>
+  <div class="t10-main"><span class="vh">${esc(m('t10Place'))} ${i+1}: </span><span class="t10-t" dir="auto">${esc(x.t)}${x.mix?` <span class="mx">(${esc(x.mix)})</span>`:''}</span>${x.a?`<span class="t10-a" dir="auto">${esc(x.a)}</span>`:''}${x.l?`<span class="t10-l" dir="auto">${esc(x.l)}</span>`:''}</div>
+  <div class="t10-side">${mv(x,i)}${okUrl(x.url)?`<a class="t10-bp" href="${esc(x.url)}" target="_blank" rel="noopener">Beatport<span class="vh">: ${esc(x.t)}</span> <span aria-hidden="true">↗</span></a>`:''}</div></li>`).join('')}</ol>`};
+TIL.listeners.push(()=>renderTop10());
 /* ---------- layout: which topics show, their menu names and order, home blocks, player ---------- */
-const SECS=['news','polls','community','magazine','history','events'],NAVKEY={news:'n1',polls:'n3',community:'n7',magazine:'n4',history:'n5',events:'n6'};
+const SECS=['news','top10','polls','community','magazine','history','events'],NAVKEY={top10:'n8',news:'n1',polls:'n3',community:'n7',magazine:'n4',history:'n5',events:'n6'};
 const HOMEB=[['hero','.hero'],['stats','#stats'],['mock','.mockw'],['mq','.mq'],['features','#features'],['faq','#faq'],['club','#club']];
 const layDef=()=>({sec:Object.fromEntries(SECS.map(s=>[s,{on:true,he:'',en:''}])),order:[...SECS],home:Object.fromEntries(HOMEB.map(([k])=>[k,true])),player:true});
 const layNorm=l=>{const d=layDef();l=l&&typeof l==='object'?l:{};for(const s of SECS)d.sec[s]={...d.sec[s],...((l.sec||{})[s]||{})};
@@ -2441,7 +2496,8 @@ const layNorm=l=>{const d=layDef();l=l&&typeof l==='object'?l:{};for(const s of 
 X.layout=layDef();
 const PGNOW=document.documentElement.dataset.page||'',ROOTNOW=document.documentElement.dataset.root||'';
 const secOf=h=>{h=String(h||'').replace(/^(\.\.\/)+/,'').replace(/^\.\//,'');if(h[0]==='#')return h.slice(1);return h.split('/')[0]};
-const secName=(s,L=X.layout)=>{const c=L.sec[s]||{},v=(c[TIL.lang()]||'').trim();return v||TIL.t(NAVKEY[s])||s};
+const navT=k=>TIL.t(k)??(TIL.u?TIL.u(k):k);
+const secName=(s,L=X.layout)=>{const c=L.sec[s]||{},v=(c[TIL.lang()]||'').trim();return v||navT(NAVKEY[s])||s};
 let layWarned=false;
 const applyLayout=(L=X.layout)=>{const off=s=>L.sec[s]&&L.sec[s].on===false;
  const nav=q('nav.main');if(nav){for(const s of L.order){const a=qa('a',nav).find(x=>secOf(x.getAttribute('href'))===s);if(a)nav.append(a)}}
@@ -2455,7 +2511,7 @@ const applyLayout=(L=X.layout)=>{const off=s=>L.sec[s]&&L.sec[s].on===false;
  qa('#pl, #listen, [data-listen]').forEach(el=>el.classList.toggle('lay-off',!L.player));
  if(SECS.includes(PGNOW)&&off(PGNOW)){if(X.admin){if(!layWarned){layWarned=true;toast(m('layHiddenHere'))}}else location.replace(ROOTNOW||'./')}};
 TIL.lay={secOff:s=>X.layout.sec[s]&&X.layout.sec[s].on===false,player:()=>X.layout.player,
- off:x=>{const L=X.layout,map={news:'news',poll:'polls',mag:'magazine',hist:'history',ev:'events',mem:'community'};if(map[x.k])return L.sec[map[x.k]].on===false;if(x.k==='play')return!L.player;if(x.k==='faq')return!L.home.faq;return false}};
+ off:x=>{const L=X.layout,map={top:'top10',news:'news',poll:'polls',mag:'magazine',hist:'history',ev:'events',mem:'community'};if(map[x.k])return L.sec[map[x.k]].on===false;if(x.k==='play')return!L.player;if(x.k==='faq')return!L.home.faq;return false}};
 TIL.listeners.push(()=>applyLayout());
 const saveLayout=l=>X.db.doc('site/layout').set(l);
 const layFrom=f=>{const l=layDef();l.order=[...qa('[data-ls]',f)].map(r=>r.dataset.ls);for(const s of SECS){l.sec[s]={on:!!f['on_'+s].checked,he:f['he_'+s].value.trim().slice(0,30),en:f['en_'+s].value.trim().slice(0,30)}}
@@ -2481,10 +2537,22 @@ const views={
   <div class="adm-g"><label class="fld"><span>${esc(m('rad'))}</span><select class="in" name="radius">${[16,20,24,32].map(v=>`<option value="${v}" ${(+th.radius||24)===v?'selected':''}>${v}px</option>`).join('')}</select></label><label class="fld"><span>${esc(m('dmode'))}</span><select class="in" name="mode"><option value="dark" ${th.mode!=='light'?'selected':''}>${esc(m('dark'))}</option><option value="light" ${th.mode==='light'?'selected':''}>${esc(m('light'))}</option></select></label></div>
   <label class="adm-sw"><input type="checkbox" name="fx" ${th.fx===false?'':'checked'}><span>${esc(m('fx'))}</span></label><h4>${esc(m('heroT'))}</h4>${['h1a','h1b','lede'].map(k=>`<label class="fld"><span>${esc(m(k))}</span><input class="in" name="${k}" maxlength="${k==='lede'?240:60}" value="${esc(th[k]||'')}"></label>`).join('')}
   <div class="aa"><button class="btn sm" type="submit">${esc(m('save'))}</button><button class="sbtn" type="button" data-a="t-reset">${esc(m('reset'))}</button></div></form>`},
+ top10(){const d=X.content.top10||{},it=(d.items||[]),today=new Date().toISOString().slice(0,10);
+  const row=i=>{const x=it[i]||{};return`<fieldset><legend>#${i+1}</legend>
+   <label class="fld"><span>${esc(m('t10T'))}</span><input class="in" name="t${i}" maxlength="120" dir="auto" value="${esc(x.t||'')}"></label>
+   <label class="fld"><span>${esc(m('t10Mix'))}</span><input class="in" name="mix${i}" maxlength="80" dir="auto" placeholder="Original Mix" value="${esc(x.mix||'')}"></label>
+   <label class="fld"><span>${esc(m('t10A'))}</span><input class="in" name="a${i}" maxlength="160" dir="auto" value="${esc(x.a||'')}"></label>
+   <label class="fld"><span>${esc(m('t10L'))}</span><input class="in" name="l${i}" maxlength="80" dir="auto" value="${esc(x.l||'')}"></label>
+   <label class="fld"><span>${esc(m('t10U'))}</span><input class="in" name="u${i}" type="url" dir="ltr" maxlength="300" placeholder="https://www.beatport.com/track/…" value="${esc(x.url||'')}"></label></fieldset>`};
+  return`<form class="adm-f" id="t10Form"><p class="note">${esc(m('t10How'))} <a href="${BP}" target="_blank" rel="noopener">${esc(m('t10Open'))}</a></p>
+  <label class="fld" style="max-width:220px"><span>${esc(m('t10Date'))}</span><input class="in num" type="date" name="date" value="${esc(d.date||today)}" required></label>
+  <details><summary>${esc(m('t10Paste'))}</summary><p class="note">${esc(m('t10PasteN'))}</p><textarea class="in" id="t10Bulk" rows="6" dir="auto" placeholder="Armin van Buuren - Track Name (Extended Mix)"></textarea><div class="aa"><button type="button" class="sbtn" data-a="t10-fill">${esc(m('t10Fill'))}</button></div></details>
+  <div class="t10e">${Array.from({length:10},(_,i)=>row(i)).join('')}</div>
+  <div class="aa"><button class="btn sm" type="submit">${esc(m('save'))}</button><button class="sbtn" type="button" data-a="t10-clear">${esc(m('t10Clear'))}</button></div></form>`},
  layout(){const L=X.layout,he=TIL.lang()!=='en';
   const rows=L.order.map((s,i)=>`<div class="lay-r" data-ls="${s}"><div class="lay-mv"><button type="button" class="sbtn" data-a="l-up" aria-label="${esc(m('up'))}: ${esc(secName(s,layDef()))}"${i?'':' disabled'}>↑</button><button type="button" class="sbtn" data-a="l-dn" aria-label="${esc(m('down'))}: ${esc(secName(s,layDef()))}"${i<L.order.length-1?'':' disabled'}>↓</button></div>
-   <label class="lay-on"><input type="checkbox" name="on_${s}"${L.sec[s].on!==false?' checked':''}><b>${esc(TIL.t(NAVKEY[s]))}</b></label>
-   <label class="fld"><span>${esc(m('nameHe'))}</span><input class="in" name="he_${s}" maxlength="30" placeholder="${esc(TIL.t(NAVKEY[s]))}" value="${esc(L.sec[s].he||'')}"></label>
+   <label class="lay-on"><input type="checkbox" name="on_${s}"${L.sec[s].on!==false?' checked':''}><b>${esc(navT(NAVKEY[s]))}</b></label>
+   <label class="fld"><span>${esc(m('nameHe'))}</span><input class="in" name="he_${s}" maxlength="30" placeholder="${esc(navT(NAVKEY[s]))}" value="${esc(L.sec[s].he||'')}"></label>
    <label class="fld"><span>${esc(m('nameEn'))}</span><input class="in" name="en_${s}" maxlength="30" dir="ltr" value="${esc(L.sec[s].en||'')}"></label></div>`).join('');
   return`<form class="adm-f" id="lForm"><h4>${esc(m('laySecs'))}</h4><p class="note">${esc(m('laySecsN'))}</p><div class="lay-list">${rows}</div>
   <h4>${esc(m('layHome'))}</h4><div class="adm-g lay-chk">${HOMEB.map(([k])=>`<label><input type="checkbox" name="h_${k}"${L.home[k]?' checked':''}> ${esc(m('hb_'+k))}</label>`).join('')}</div>
@@ -2492,8 +2560,8 @@ const views={
   <p class="note">${esc(m('layNote'))}</p>
   <div class="aa"><button class="btn sm" type="submit">${esc(m('save'))}</button><button class="sbtn" type="button" data-a="l-reset">${esc(m('reset'))}</button></div></form>`},
  pub(){return`<h4>${esc(m('pubT'))}</h4><p class="note">${esc(m(inClaude?'pubC':'pubP'))}</p><p class="note">${esc(m('pubUsers'))}</p><textarea class="in adm-j" readonly dir="ltr" rows="9">${esc(fileJSON())}</textarea><div class="aa">${inClaude?'':`<button type="button" class="btn sm" data-a="f-dl">${esc(m('dl'))}</button>`}<button type="button" class="sbtn" data-a="f-copy">${esc(m('copy'))}</button><label class="sbtn adm-up">${esc(m('imp'))}<input type="file" accept="application/json,.json" data-a="f-imp"></label></div>`}};
-const draw=()=>{if(!dlg)return;const body=q('.adm-b',dlg),keep=body.scrollTop,form=q('#cForm,#tForm,#lForm',body);if(form&&form.contains(document.activeElement)&&tab!=='posts')return;
- q('.adm-t',dlg).innerHTML=[['posts','tPosts'],['users','tUsers'],['polls','tPolls'],['content','tContent'],['theme','tTheme'],['layout','tLayout'],['pub','tPub']].map(([k,l])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${tab===k}">${esc(m(l))}</button>`).join('');
+const draw=()=>{if(!dlg)return;const body=q('.adm-b',dlg),keep=body.scrollTop,form=q('#cForm,#tForm,#lForm,#t10Form',body);if(form&&form.contains(document.activeElement)&&tab!=='posts')return;
+ q('.adm-t',dlg).innerHTML=[['posts','tPosts'],['users','tUsers'],['polls','tPolls'],['content','tContent'],['theme','tTheme'],['top10','tTop10'],['layout','tLayout'],['pub','tPub']].map(([k,l])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${tab===k}">${esc(m(l))}</button>`).join('');
  body.innerHTML=views[tab]();body.scrollTop=keep};
 const themeFrom=f=>{const th={c1:f.c1.value,c2:f.c2.value,c3:f.c3.value,radius:+f.radius.value,mode:f.mode.value,fx:f.fx.checked};for(const k of ['h1a','h1b','lede'])if(f[k].value.trim())th[k]=f[k].value.trim();if(th.c1.toUpperCase()==='#F53283'&&th.c2.toUpperCase()==='#FF505D'&&th.c3.toUpperCase()==='#FF8533'){delete th.c1;delete th.c2;delete th.c3}return th};
 const delUser=async id=>{const db=X.db;for(const p of ['profiles/','edges/','st/','bans/'])try{await db.doc(p+id).delete()}catch{}
@@ -2515,6 +2583,10 @@ const open=async()=>{if(!X.admin||dlg)return;if(claude.local)accts=await claude.
    else if(a==='c-del')arm(b,async()=>{X.content[ck]=(X.content[ck]||[]).filter(x=>x.id!==id);await saveContent()});
    else if(a==='c-hide'){const k=row.dataset.key,h=new Set(X.content.hide||[]);h.has(k)?h.delete(k):h.add(k);X.content.hide=[...h];await saveContent()}
    else if(a==='t-reset')arm(b,async()=>{await X.db.doc('site/theme').delete();toast(m('saved'))});
+   else if(a==='t10-fill'){const f=q('#t10Form',dlg),lines=q('#t10Bulk',dlg).value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,10);
+    lines.forEach((ln,i)=>{let ar='',t=ln;const k=ln.search(/\s[-–—]\s/);if(k>0){ar=ln.slice(0,k).trim();t=ln.slice(k).replace(/^\s[-–—]\s/,'').trim()}let mix='';const mm=t.match(/^(.*)\(([^()]*)\)\s*$/);if(mm){t=mm[1].trim();mix=mm[2].trim()}
+     f['t'+i].value=t;f['mix'+i].value=mix;f['a'+i].value=ar});toast(m('t10Filled',lines.length))}
+   else if(a==='t10-clear')arm(b,async()=>{X.content.top10={date:'',items:[],prev:t10Items().map(t10Key)};await saveContent();renderTop10();toast(m('saved'));draw()});
    else if(a==='l-reset')arm(b,async()=>{await X.db.doc('site/layout').delete();X.layout=layDef();applyLayout();toast(m('saved'));draw()});
    else if(a==='l-up'||a==='l-dn'){const r=b.closest('.lay-r'),sib=a==='l-up'?r.previousElementSibling:r.nextElementSibling;if(sib){a==='l-up'?sib.before(r):sib.after(r);const f=r.closest('form');qa('.lay-r',f).forEach((x,i,all)=>{q('[data-a=l-up]',x).disabled=i===0;q('[data-a=l-dn]',x).disabled=i===all.length-1});applyLayout(layFrom(f));q(`[data-a=${a}]`,r).disabled?q('[data-a]:not([disabled])',r)?.focus():b.focus()}}
    else if(a==='f-copy'){await navigator.clipboard.writeText(fileJSON());toast(m('copied'))}
@@ -2524,6 +2596,10 @@ const open=async()=>{if(!X.admin||dlg)return;if(claude.local)accts=await claude.
  dlg.addEventListener('input',e=>{const f=e.target.closest('#tForm');if(f)applyTheme(themeFrom(f));const lf=e.target.closest('#lForm');if(lf)applyLayout(layFrom(lf))});
  dlg.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;try{
   if(f.id==='tForm'){await saveTheme(themeFrom(f));toast(m('saved'))}
+  else if(f.id==='t10Form'){const items=[];for(let i=0;i<10;i++){const t=f['t'+i].value.trim();if(!t)continue;const url=f['u'+i].value.trim();if(url&&!okUrl(url)){toast(m('t10BadUrl',i+1));f['u'+i].focus();return}
+    items.push({t,mix:f['mix'+i].value.trim(),a:f['a'+i].value.trim(),l:f['l'+i].value.trim(),url})}
+   const old=X.content.top10||{},date=f.date.value;const prev=old.date&&old.date!==date?t10Items().map(t10Key):(old.prev||[]);
+   X.content.top10={date,items,prev};await saveContent();renderTop10();toast(m('saved'))}
   else if(f.id==='lForm'){const l=layFrom(f);X.layout=l;await saveLayout(l);applyLayout();toast(m('saved'))}
   else if(f.id==='cForm'){const it={id:editing.id||'c'+Date.now().toString(36),t:f.t.value.trim()};for(const k of ['p','k','l','date','b'])if(f[k])it[k]=f[k].value.trim();if(!it.t||(ck==='tours'&&!it.date)){toast(m('need'));return}if(ck==='news'&&!it.date)it.date=new Date().toISOString().slice(0,10);
    const arr=(X.content[ck]||[]).filter(x=>x.id!==it.id);X.content[ck]=editing.id?(X.content[ck]||[]).map(x=>x.id===it.id?it:x):[it,...arr];editing=null;document.activeElement&&document.activeElement.blur();await saveContent();toast(m('saved'));draw()}}catch{toast(m('fail'))}});
